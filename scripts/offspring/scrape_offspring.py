@@ -523,7 +523,10 @@ def collect(fetcher: Fetcher, log: Callable[[str], None] = lambda m: None) -> Re
                 raise ScrapeError(f"ページごとの総件数が一致しません（{total_count} / {page.total_count}）")
             total_count = page.total_count
         for entry in page.entries:
-            if entry.netkeiba_id in entries:
+            previous = entries.get(entry.netkeiba_id)
+            if previous is not None:
+                if previous != entry:
+                    raise ScrapeError(f"重複ID {entry.netkeiba_id} の一覧情報が不一致です")
                 warnings.append(f"重複ID {entry.netkeiba_id}（{entry.name}）を除外しました")
                 continue
             entries[entry.netkeiba_id] = entry
@@ -534,7 +537,9 @@ def collect(fetcher: Fetcher, log: Callable[[str], None] = lambda m: None) -> Re
 
     if not entries:
         raise ScrapeError("産駒が1頭も取得できませんでした。ページ構造の変化や取得失敗の可能性があるためCSVは出力しません")
-    if total_count is not None and total_count != len(entries):
+    if total_count is None:
+        raise ScrapeError("一覧ページの総件数を確認できません。CSVは出力しません")
+    if total_count != len(entries):
         raise ScrapeError(f"取得件数（{len(entries)}頭）がページ記載の総件数（{total_count}頭）と一致しません")
 
     # 2. 詳細

@@ -262,6 +262,34 @@ class CollectTest(unittest.TestCase):
         with self.assertRaisesRegex(so.ScrapeError, "一致しません"):
             so.collect(self.site.fetcher())
 
+    def test_missing_total_preserves_existing_csv(self):
+        self.site.put(
+            "list_page1.html",
+            list_html([dict(id="000a02c86e", name="テストAの2025", year="2025")], 1)
+            .replace('<p class="Txt">1 件</p>', ''),
+        )
+        self.site.put("horse_000a02c86e.html", detail_html())
+        output = self.site.dir / "out.csv"
+        output.write_bytes(b"old,data\n")
+        code = so.main(["--from-html-dir", str(self.site.dir), "--output", str(output)])
+        self.assertEqual(code, 1)
+        self.assertEqual(output.read_bytes(), b"old,data\n")
+
+    def test_conflicting_duplicate_id_fails(self):
+        self.two_pages()
+        self.site.put(
+            "list_page2.html",
+            list_html(
+                [
+                    dict(id="2025190001", name="テストB", sex="牝", year="2024", mother="同名マザー"),
+                    dict(id="2026190002", name="同名マザーの2026", year="2026", mother="同名マザー"),
+                ],
+                3,
+            ),
+        )
+        with self.assertRaisesRegex(so.ScrapeError, "重複ID 2025190001.*不一致"):
+            so.collect(self.site.fetcher())
+
     def test_list_non_dodeuce_sire_fails(self):
         self.two_pages()
         page = list_html([dict(id="000a02c86e", name="テストAの2025", year="2025", sire="ベツノチチ")], 1)
