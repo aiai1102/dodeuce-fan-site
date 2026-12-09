@@ -15,14 +15,19 @@ import { AlertCircle, ExternalLink } from 'lucide-react';
 import { formatDate, formatPrize, formatNumber } from '@/lib/utils/format';
 
 // 2025年が初年度産駒（毎年9月頃に手動でデータ追加、必要に応じて年度を追加）
+const SEASONS = {
+  2025: { total: 202, report: 'https://shadai-ss.com/wp/wp-content/uploads/2025/09/covering_2025_sss.pdf' },
+  2026: { total: 163, report: 'https://shadai-ss.com/wp/wp-content/uploads/2026/09/SSS_2026MaresBred.pdf' },
+};
 const YEARS = [2025, 2026];
 
 export default function MaresListPage() {
   const { year } = useParams<{ year: string }>();
   const navigate = useNavigate();
-  const currentYear = year ? parseInt(year, 10) : 2025;
+  const currentYear = year === '2026' ? 2026 : 2025;
+  const season = SEASONS[currentYear];
   const reviewSeason = isOwnerDataReview && currentYear === 2026;
-  const publicSummary = !isOwnerDataReview && currentYear === 2026;
+  const publicSummary = !isOwnerDataReview;
 
   const [mares, setMares] = useState<MareListRow[]>([]);
   const [filteredMares, setFilteredMares] = useState<MareListRow[]>([]);
@@ -138,14 +143,14 @@ export default function MaresListPage() {
       {publicSummary ? (
         <Card className="max-w-xl">
           <CardHeader>
-            <CardTitle>2026年の種付頭数：163頭</CardTitle>
+            <CardTitle>{currentYear}年の種付頭数：{season.total}頭</CardTitle>
             <CardDescription>社台スタリオンステーション発表。受胎頭数や産駒頭数ではありません。</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-start gap-4">
-            <a href="https://shadai-ss.com/wp/wp-content/uploads/2026/09/SSS_2026MaresBred.pdf" className="inline-flex items-center gap-2 text-primary underline underline-offset-2">
+            <a href={season.report} className="inline-flex items-center gap-2 text-primary underline underline-offset-2">
               社台スタリオンステーションの発表 <ExternalLink aria-hidden="true" className="h-4 w-4" />
             </a>
-            <a href="https://own.netkeiba.com/db/sire_broodmare.html?id=2019105283&amp;year_select=2026" className="inline-flex items-center gap-2 text-primary underline underline-offset-2">
+            <a href={`https://own.netkeiba.com/db/sire_broodmare.html?id=2019105283&year_select=${currentYear}`} className="inline-flex items-center gap-2 text-primary underline underline-offset-2">
               交配牝馬の個別一覧を見る（netkeiba） <ExternalLink aria-hidden="true" className="h-4 w-4" />
             </a>
           </CardContent>
