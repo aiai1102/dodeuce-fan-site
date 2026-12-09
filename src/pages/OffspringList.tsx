@@ -25,6 +25,16 @@ function MotherCell({ offspring }: { offspring: Offspring }) {
   );
 }
 
+const officialSourceHosts = new Set(['www.jrha.or.jp', 'www.northernfarm-mixed-sale.jp', 'inseltc.com']);
+
+function SourceCell({ offspring }: { offspring: Offspring }) {
+  if (!offspring.source_url || !offspring.source_name) return <>-</>;
+  let url: URL;
+  try { url = new URL(offspring.source_url); } catch { return <>-</>; }
+  if (!url || url.protocol !== 'https:' || !officialSourceHosts.has(url.host)) return <>-</>;
+  return <a href={url.href} className="text-primary underline underline-offset-2">{offspring.source_name}</a>;
+}
+
 function TrainerCell({ offspring }: { offspring: Offspring }) {
   const { trainer_name, trainer_status } = offspring;
   if (!trainer_name?.trim()) return <>-</>;
@@ -93,6 +103,15 @@ export default function OffspringListPage() {
         <Alert className="mb-6" role="status">
           <AlertTitle>非公開の検証 · 2026年産</AlertTitle>
           <AlertDescription>確認できた掲載分です。初年度産駒の全頭ではありません。</AlertDescription>
+        </Alert>
+      )}
+
+      {!isOwnerDataReview && (
+        <Alert className="mb-6" role="status">
+          <AlertTitle>公式資料で確認できた産駒</AlertTitle>
+          <AlertDescription>セール主催者やクラブが公表した情報から掲載しています。初年度産駒の全頭ではありません。{' '}
+            <a href="https://own.netkeiba.com/db/progeny_list.html?id=2019105283" className="text-primary underline underline-offset-2">netkeibaの産駒一覧を見る</a>
+          </AlertDescription>
         </Alert>
       )}
 
@@ -169,7 +188,7 @@ export default function OffspringListPage() {
                       <TableHead className="w-[150px]">母父</TableHead>
                       <TableHead className="w-[150px]">生産者</TableHead>
                       <TableHead className="w-[170px]">厩舎</TableHead>
-                      <TableHead className="w-[150px]">馬主</TableHead>
+                      <TableHead className="w-[150px]">{isOwnerDataReview ? "馬主" : "出典"}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -187,7 +206,7 @@ export default function OffspringListPage() {
                         <TableCell>{o.maternal_grandsire || '-'}</TableCell>
                         <TableCell>{o.breeder || '-'}</TableCell>
                         <TableCell><TrainerCell offspring={o} /></TableCell>
-                        <TableCell>{o.owner || '-'}</TableCell>
+                        <TableCell>{isOwnerDataReview ? (o.owner || '-') : <SourceCell offspring={o} />}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -231,8 +250,8 @@ export default function OffspringListPage() {
                           <dd className="text-right text-gray-900"><TrainerCell offspring={o} /></dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="shrink-0 font-semibold text-gray-700">馬主:</dt>
-                          <dd className="text-right text-gray-900">{o.owner || '-'}</dd>
+                          <dt className="shrink-0 font-semibold text-gray-700">{isOwnerDataReview ? "馬主:" : "出典:"}</dt>
+                          <dd className="text-right text-gray-900">{isOwnerDataReview ? (o.owner || '-') : <SourceCell offspring={o} />}</dd>
                         </div>
                       </dl>
                     </CardContent>

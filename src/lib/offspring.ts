@@ -1,9 +1,9 @@
 // Compiled from Vercel's server-side build environment (not a URL/query toggle).
 declare const __DODEUCE_PREVIEW__: boolean;
-const isOffspringReview = import.meta.env.DEV || __DODEUCE_PREVIEW__;
+const isOffspringReview = __DODEUCE_PREVIEW__;
 export const isOwnerDataReview = isOffspringReview;
-// Production must explicitly opt in after the published-data source is approved and available.
-export const isOffspringEnabled = isOffspringReview || import.meta.env.VITE_ENABLE_OFFSPRING === 'true';
+// Public mode reads only the independently sourced catalog.
+export const isOffspringEnabled = true;
 
 export interface Offspring {
   id: string;
@@ -18,6 +18,8 @@ export interface Offspring {
   owner: string | null;
   trainer_name: string | null;
   trainer_status: 'registered' | 'planned' | 'listed' | null;
+  source_name?: string;
+  source_url?: string;
 }
 
 const nullableTextFields = [
@@ -58,16 +60,14 @@ async function loadOwnerData(signal: AbortSignal): Promise<Offspring[]> {
 export async function loadOffspring(signal: AbortSignal): Promise<Offspring[]> {
   if (isOwnerDataReview) return loadOwnerData(signal);
 
-  if (!isOffspringEnabled) return [];
-
   const { createClient } = await import('@/lib/supabase/client');
   const supabase = createClient();
   const rows: Offspring[] = [];
   const pageSize = 250;
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
-      .from('offspring')
-      .select('id,name,sex,birth_year,birth_date,mother_netkeiba_id,mother_name,maternal_grandsire,breeder,owner')
+      .from('dodeuce_offspring_catalog')
+      .select('id,name,sex,birth_year,birth_date,mother_name,maternal_grandsire,breeder,trainer_name,trainer_status,source_name,source_url')
       .order('birth_year', { ascending: false, nullsFirst: false })
       .order('name')
       .order('id')
@@ -76,7 +76,9 @@ export async function loadOffspring(signal: AbortSignal): Promise<Offspring[]> {
 
     if (error) throw error;
     const page = data ?? [];
-    rows.push(...page.map((row) => ({ ...row, trainer_name: null, trainer_status: null })));
+    const batch = page.map((row) => ({ ...row, mother_netkeiba_id: null, owner: null }));
+    if (!batch.every(isOffspringRow)) throw new Error('産駒データの形式が正しくありません');
+    rows.push(...batch);
     if (page.length < pageSize) return rows;
   }
 }
