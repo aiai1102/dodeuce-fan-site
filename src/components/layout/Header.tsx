@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 
 export function Header() {
   return (
@@ -14,14 +13,6 @@ export function Header() {
               ドウデュース応援サイト
             </h1>
           </Link>
-
-          <nav className="flex items-center space-x-4">
-            <Link to="/admin/login">
-              <Button variant="outline" size="sm" className="hover:bg-primary hover:text-primary-foreground transition-colors">
-                管理
-              </Button>
-            </Link>
-          </nav>
         </div>
       </div>
     </header>
