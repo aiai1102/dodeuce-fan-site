@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { isOffspringReview, loadOffspring } from '@/lib/offspring';
+import { isOffspringReview, isOwnerDataReview, loadOffspring } from '@/lib/offspring';
 import type { Offspring } from '@/lib/offspring';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -83,8 +83,12 @@ export default function OffspringListPage() {
 
       {isOffspringReview && (
         <Alert className="mb-6" role="status">
-          <AlertTitle>プレビュー · 架空データ</AlertTitle>
-          <AlertDescription>表示・操作の確認用です。実在の産駒データではありません。</AlertDescription>
+          <AlertTitle>{isOwnerDataReview ? '非公開の検証 · 2026年産' : 'プレビュー · 架空データ'}</AlertTitle>
+          <AlertDescription>
+            {isOwnerDataReview
+              ? '2026年12月9日に取得した掲載分です。初年度産駒の全頭ではありません。'
+              : '表示・操作の確認用です。実在の産駒データではありません。'}
+          </AlertDescription>
         </Alert>
       )}
 
