@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
+import { isOffspringEnabled } from '@/lib/offspring';
 import { Calendar, Award } from 'lucide-react';
 
 export default function HomePage() {
@@ -68,6 +69,14 @@ export default function HomePage() {
                 交配牝馬一覧を見る（2025年）
               </Button>
             </Link>
+            {isOffspringEnabled && (
+              <Link
+                to="/offspring"
+                className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-white underline underline-offset-4 hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              >
+                産駒一覧を見る
+              </Link>
+            )}
           </motion.div>
         </motion.div>
       </section>

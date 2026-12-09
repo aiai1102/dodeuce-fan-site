@@ -11,6 +11,9 @@ export default defineConfig(({ mode }) => ({
     }),
     react(),
   ],
+  define: {
+    __DODEUCE_PREVIEW__: JSON.stringify(process.env.VERCEL_ENV === 'preview'),
+  },
   server: {
     watch: { usePolling: true, interval: 800 /* 300~1500 */ },
   },
