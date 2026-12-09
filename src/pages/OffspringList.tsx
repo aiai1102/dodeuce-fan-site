@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { isOffspringReview, isOwnerDataReview, loadOffspring } from '@/lib/offspring';
+import { isOwnerDataReview, loadOffspring } from '@/lib/offspring';
 import type { Offspring } from '@/lib/offspring';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -23,6 +23,14 @@ function MotherCell({ offspring }: { offspring: Offspring }) {
       {name}
     </Link>
   );
+}
+
+function TrainerCell({ offspring }: { offspring: Offspring }) {
+  const { trainer_name, trainer_status } = offspring;
+  if (!trainer_name?.trim()) return <>-</>;
+  const status = trainer_status === 'planned' ? '（予定）'
+    : trainer_status === 'listed' ? '（掲載情報）' : '';
+  return <>{trainer_name}{status}</>;
 }
 
 const EMPTY_OFFSPRING: Offspring[] = [];
@@ -81,14 +89,10 @@ export default function OffspringListPage() {
         <p className="text-gray-600">ドウデュース産駒の情報を生年別に閲覧できます</p>
       </div>
 
-      {isOffspringReview && (
+      {isOwnerDataReview && (
         <Alert className="mb-6" role="status">
-          <AlertTitle>{isOwnerDataReview ? '非公開の検証 · 2026年産' : 'プレビュー · 架空データ'}</AlertTitle>
-          <AlertDescription>
-            {isOwnerDataReview
-              ? '2026年12月9日に取得した掲載分です。初年度産駒の全頭ではありません。'
-              : '表示・操作の確認用です。実在の産駒データではありません。'}
-          </AlertDescription>
+          <AlertTitle>非公開の検証 · 2026年産</AlertTitle>
+          <AlertDescription>確認できた掲載分です。初年度産駒の全頭ではありません。</AlertDescription>
         </Alert>
       )}
 
@@ -164,6 +168,7 @@ export default function OffspringListPage() {
                       <TableHead className="w-[170px]">母</TableHead>
                       <TableHead className="w-[150px]">母父</TableHead>
                       <TableHead className="w-[150px]">生産者</TableHead>
+                      <TableHead className="w-[170px]">厩舎</TableHead>
                       <TableHead className="w-[150px]">馬主</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -181,6 +186,7 @@ export default function OffspringListPage() {
                         </TableCell>
                         <TableCell>{o.maternal_grandsire || '-'}</TableCell>
                         <TableCell>{o.breeder || '-'}</TableCell>
+                        <TableCell><TrainerCell offspring={o} /></TableCell>
                         <TableCell>{o.owner || '-'}</TableCell>
                       </TableRow>
                     ))}
@@ -219,6 +225,10 @@ export default function OffspringListPage() {
                         <div className="flex justify-between gap-4">
                           <dt className="shrink-0 font-semibold text-gray-700">生産者:</dt>
                           <dd className="text-right text-gray-900">{o.breeder || '-'}</dd>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <dt className="shrink-0 font-semibold text-gray-700">厩舎:</dt>
+                          <dd className="text-right text-gray-900"><TrainerCell offspring={o} /></dd>
                         </div>
                         <div className="flex justify-between gap-4">
                           <dt className="shrink-0 font-semibold text-gray-700">馬主:</dt>

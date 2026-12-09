@@ -1,8 +1,7 @@
 // Compiled from Vercel's server-side build environment (not a URL/query toggle).
 declare const __DODEUCE_PREVIEW__: boolean;
-declare const __DODEUCE_PREVIEW_ROWS__: Offspring[] | null;
-export const isOwnerDataReview = __DODEUCE_PREVIEW__ && __DODEUCE_PREVIEW_ROWS__ !== null;
-export const isOffspringReview = import.meta.env.DEV || __DODEUCE_PREVIEW__;
+const isOffspringReview = import.meta.env.DEV || __DODEUCE_PREVIEW__;
+export const isOwnerDataReview = isOffspringReview;
 // Production must explicitly opt in after the published-data source is approved and available.
 export const isOffspringEnabled = isOffspringReview || import.meta.env.VITE_ENABLE_OFFSPRING === 'true';
 
@@ -17,25 +16,47 @@ export interface Offspring {
   maternal_grandsire: string | null;
   breeder: string | null;
   owner: string | null;
+  trainer_name: string | null;
+  trainer_status: 'registered' | 'planned' | 'listed' | null;
+}
+
+const nullableTextFields = [
+  'sex', 'birth_date', 'mother_netkeiba_id', 'mother_name',
+  'maternal_grandsire', 'breeder', 'owner', 'trainer_name',
+] as const;
+
+function isOffspringRow(value: unknown): value is Offspring {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === 'string' && row.id.trim().length > 0
+    && typeof row.name === 'string' && row.name.trim().length > 0
+    && (row.birth_year === null || (typeof row.birth_year === 'number' && Number.isInteger(row.birth_year)))
+    && nullableTextFields.every((key) => row[key] === null || typeof row[key] === 'string')
+    && (row.birth_date === null || (typeof row.birth_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.birth_date)))
+    && (row.trainer_status === null || row.trainer_status === 'registered'
+      || row.trainer_status === 'planned' || row.trainer_status === 'listed');
+}
+
+async function loadOwnerData(signal: AbortSignal): Promise<Offspring[]> {
+  const response = await fetch('/api/offspring-review', {
+    signal,
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error('産駒データの取得に失敗しました');
+
+  const body = await response.json() as { rows?: unknown } | null;
+  const rows = body?.rows;
+  if (!Array.isArray(rows) || !rows.every(isOffspringRow)
+    || new Set(rows.map(({ id }) => id)).size !== rows.length) {
+    throw new Error('産駒データの形式が正しくありません');
+  }
+  return rows;
 }
 
 export async function loadOffspring(signal: AbortSignal): Promise<Offspring[]> {
-  if (isOwnerDataReview && __DODEUCE_PREVIEW_ROWS__) return __DODEUCE_PREVIEW_ROWS__;
-  if (isOffspringReview) {
-    // Invented solely to verify UI interactions. No actual horses or scraped records.
-    return [
-      {
-        id: 'sample-a', name: '架空の産駒 A', sex: '牡', birth_year: 2026, birth_date: '2026-02-10',
-        mother_netkeiba_id: 'sample-mare-a', mother_name: '架空の母馬 A',
-        maternal_grandsire: '架空の母父 A', breeder: '架空の牧場 A', owner: null,
-      },
-      {
-        id: 'sample-b', name: '架空の産駒 B', sex: '牝', birth_year: 2026, birth_date: null,
-        mother_netkeiba_id: 'sample-mare-b', mother_name: '架空の母馬 B',
-        maternal_grandsire: null, breeder: null, owner: '架空の馬主 B',
-      },
-    ];
-  }
+  if (isOwnerDataReview) return loadOwnerData(signal);
 
   if (!isOffspringEnabled) return [];
 
@@ -55,7 +76,7 @@ export async function loadOffspring(signal: AbortSignal): Promise<Offspring[]> {
 
     if (error) throw error;
     const page = data ?? [];
-    rows.push(...page);
+    rows.push(...page.map((row) => ({ ...row, trainer_name: null, trainer_status: null })));
     if (page.length < pageSize) return rows;
   }
 }
