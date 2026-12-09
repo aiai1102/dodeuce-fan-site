@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { Calendar, Award } from 'lucide-react';
+import { ArrowDown, ArrowRight, Award, Calendar, ExternalLink } from 'lucide-react';
 
 export default function HomePage() {
   const fadeInUp = {
@@ -42,6 +42,13 @@ export default function HomePage() {
           animate="animate"
           variants={stagger}
         >
+          <motion.p
+            variants={fadeInUp}
+            className="mb-4 rounded-full border border-white/40 bg-white/10 px-4 py-1 text-sm font-semibold tracking-wide text-white"
+          >
+            2026年生まれの初年度産駒
+          </motion.p>
+
           <motion.h1
             variants={fadeInUp}
             className="mb-6 text-5xl sm:text-6xl md:text-7xl font-bold text-white drop-shadow-2xl leading-tight"
@@ -55,24 +62,82 @@ export default function HomePage() {
             variants={fadeInUp}
             className="mx-auto mb-10 max-w-3xl text-xl sm:text-2xl text-white/95 drop-shadow-lg leading-relaxed"
           >
-            数々の大舞台を制し、時代を代表する名馬となったドウデュース。
-            <br />
-            種牡馬として新たなスタートを切った彼の歩みと、
-            <br />
-            交配牝馬の情報を中心にまとめています。
+            ドウデュースの初めての仔たちが、2026年に誕生しました。
+            現役時代の軌跡とともに、種牡馬としての新しい歩みを追います。
           </motion.p>
 
           <motion.div variants={fadeInUp}>
-            <Link to="/mares/2025">
-              <Button size="lg" className="text-lg px-8 py-6 shadow-2xl hover:scale-105 transition-transform">
-                交配牝馬一覧を見る（2025年）
-              </Button>
-            </Link>
+            <Button asChild size="lg" className="px-6 py-6 text-base shadow-2xl sm:text-lg">
+              <a href="#first-crop">
+                初年度産駒のニュース
+                <ArrowDown className="ml-2 h-4 w-4" aria-hidden="true" />
+              </a>
+            </Button>
           </motion.div>
         </motion.div>
       </section>
 
       <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
+
+      {/* 初年度産駒と交配記録 */}
+      <section id="first-crop" aria-labelledby="first-crop-title" className="mb-16 scroll-mt-24">
+        <Card className="mb-6 border-2 border-primary/30 bg-primary/5">
+          <CardHeader>
+            <p className="text-sm font-semibold text-primary">2026年生まれ · 初年度産駒</p>
+            <h2 id="first-crop-title" className="text-2xl font-bold sm:text-3xl">
+              初年度産駒がセレクトセールに登場
+            </h2>
+          </CardHeader>
+          <CardContent className="space-y-4 leading-relaxed">
+            <p>
+              セレクトセール2026の当歳馬セッションでは、ドウデュース産駒が
+              <strong>9頭上場し、9頭すべて落札</strong>
+              されました。これは同セールでの頭数で、初年度産駒全体の数ではありません。
+            </p>
+            <a
+              href="https://www.jrha.or.jp/selectsale/2026_list4.html"
+              className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4"
+            >
+              JRHAのセール結果を見る
+              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>2025年の交配牝馬</CardTitle>
+              <CardDescription>初年度の配合を振り返る</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link
+                to="/mares/2025"
+                className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4"
+              >
+                2025年の交配牝馬一覧を見る
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </CardContent>
+          </Card>
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>2026年の種付け</CardTitle>
+              <CardDescription>種牡馬としての2年目</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p>社台スタリオンステーションの発表では<strong>163頭</strong>に種付け。2026年に生まれた産駒の数とは別の記録です。</p>
+              <a
+                href="https://shadai-ss.com/info/10536/"
+                className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4"
+              >
+                社台スタリオンステーションの発表を見る
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       {/* ドウデュースについて */}
       <motion.section
@@ -199,7 +264,7 @@ export default function HomePage() {
                 <CardDescription>年別表示・検索・ソート機能</CardDescription>
               </CardHeader>
               <CardContent>
-                <p>2025年からの交配牝馬情報を年別に閲覧できます。</p>
+                <p>2025年の交配牝馬情報を閲覧できます。</p>
               </CardContent>
             </Card>
           </motion.div>
