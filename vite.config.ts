@@ -12,7 +12,10 @@ export default defineConfig(({ mode }) => ({
     react(),
   ],
   define: {
-    __DODEUCE_PREVIEW__: JSON.stringify(process.env.VERCEL_ENV === 'preview'),
+    __DODEUCE_PREVIEW__: JSON.stringify(
+      process.env.VERCEL_ENV === 'preview' &&
+      process.env.VERCEL_GIT_COMMIT_REF === 'dot/offspring-2026-private-review',
+    ),
   },
   server: {
     watch: { usePolling: true, interval: 800 /* 300~1500 */ },
