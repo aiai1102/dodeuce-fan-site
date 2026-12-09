@@ -7,6 +7,8 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import Index from './pages/Index';
 import MaresList from './pages/MaresList';
+import OffspringList from './pages/OffspringList';
+import { isOffspringEnabled } from '@/lib/offspring';
 import AdminLogin from './pages/AdminLogin';
 import AdminImport from './pages/AdminImport';
 import AdminMares from './pages/AdminMares';
@@ -44,6 +46,7 @@ const App = () => {
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/mares/:year" element={<MaresList />} />
+                {isOffspringEnabled && <Route path="/offspring" element={<OffspringList />} />}
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin/import" element={<AdminImport />} />
                 <Route path="/admin/mares" element={<AdminMares />} />
