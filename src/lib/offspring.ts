@@ -1,5 +1,7 @@
 // Compiled from Vercel's server-side build environment (not a URL/query toggle).
 declare const __DODEUCE_PREVIEW__: boolean;
+declare const __DODEUCE_PREVIEW_ROWS__: Offspring[] | null;
+export const isOwnerDataReview = __DODEUCE_PREVIEW__ && __DODEUCE_PREVIEW_ROWS__ !== null;
 export const isOffspringReview = import.meta.env.DEV || __DODEUCE_PREVIEW__;
 // Production must explicitly opt in after the published-data source is approved and available.
 export const isOffspringEnabled = isOffspringReview || import.meta.env.VITE_ENABLE_OFFSPRING === 'true';
@@ -18,6 +20,7 @@ export interface Offspring {
 }
 
 export async function loadOffspring(signal: AbortSignal): Promise<Offspring[]> {
+  if (isOwnerDataReview && __DODEUCE_PREVIEW_ROWS__) return __DODEUCE_PREVIEW_ROWS__;
   if (isOffspringReview) {
     // Invented solely to verify UI interactions. No actual horses or scraped records.
     return [
