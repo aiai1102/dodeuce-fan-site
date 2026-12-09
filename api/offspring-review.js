@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       redirect: 'error',
       headers: { apikey: key, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ review_key: token }),
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!result.ok) return res.status(503).json({ error: 'Review database unavailable' });
     const rows = await result.json();
