@@ -8,7 +8,8 @@ import { Footer } from '@/components/layout/Footer';
 import Index from './pages/Index';
 import MaresList from './pages/MaresList';
 import OffspringList from './pages/OffspringList';
-import { isOffspringEnabled } from '@/lib/offspring';
+import { isOffspringEnabled, isOwnerDataReview } from '@/lib/offspring';
+import CoveringsReview from './pages/CoveringsReview';
 import AdminLogin from './pages/AdminLogin';
 import AdminImport from './pages/AdminImport';
 import AdminMares from './pages/AdminMares';
@@ -45,6 +46,7 @@ const App = () => {
             <main className="flex-1 overflow-x-hidden">
               <Routes>
                 <Route path="/" element={<Index />} />
+                {isOwnerDataReview && <Route path="/mares/2026" element={<CoveringsReview />} />}
                 <Route path="/mares/:year" element={<MaresList />} />
                 {isOffspringEnabled && <Route path="/offspring" element={<OffspringList />} />}
                 <Route path="/admin/login" element={<AdminLogin />} />

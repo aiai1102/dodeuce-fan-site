@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { isOwnerDataReview } from '@/lib/offspring';
 import { getMaresByYear } from '@/lib/supabase/queries';
 import type { MareWithCoverRecord, MareFilters, SortField, SortOrder } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import { AlertCircle, ExternalLink } from 'lucide-react';
 import { formatDate, formatPrize, formatNumber } from '@/lib/utils/format';
 
 // 2025年が初年度産駒（毎年9月頃に手動でデータ追加、必要に応じて年度を追加）
-const YEARS = [2025];
+const YEARS = isOwnerDataReview ? [2025, 2026] : [2025];
 
 export default function MaresListPage() {
   const { year } = useParams<{ year: string }>();
