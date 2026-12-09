@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Review database unavailable' });
   }
   try {
-    const result = await fetch(`https://${ref}.supabase.co/rest/v1/rpc/read_dodeuce_review_coverings_2026`, {
+    const result = await fetch(`https://${ref}.supabase.co/rest/v1/rpc/read_dodeuce_review_coverings_2026_detail`, {
       method: 'POST',
       redirect: 'error',
       headers: { apikey: key, 'content-type': 'application/json', accept: 'application/json' },

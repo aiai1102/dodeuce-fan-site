@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { isOwnerDataReview } from '@/lib/offspring';
 import { getMaresByYear } from '@/lib/supabase/queries';
-import type { MareWithCoverRecord, MareFilters, SortField, SortOrder } from '@/lib/types';
+import type { MareListRow } from '@/lib/coverings-review';
+import type { MareFilters, SortField, SortOrder } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,10 +20,11 @@ const YEARS = isOwnerDataReview ? [2025, 2026] : [2025];
 export default function MaresListPage() {
   const { year } = useParams<{ year: string }>();
   const navigate = useNavigate();
-  const currentYear = year ? parseInt(year) : 2025;
+  const currentYear = year ? parseInt(year, 10) : 2025;
+  const reviewSeason = isOwnerDataReview && currentYear === 2026;
 
-  const [mares, setMares] = useState<MareWithCoverRecord[]>([]);
-  const [filteredMares, setFilteredMares] = useState<MareWithCoverRecord[]>([]);
+  const [mares, setMares] = useState<MareListRow[]>([]);
+  const [filteredMares, setFilteredMares] = useState<MareListRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<MareFilters>({});
@@ -30,23 +32,29 @@ export default function MaresListPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
 
   useEffect(() => {
+    const controller = new AbortController();
     async function fetchMares() {
       try {
         setLoading(true);
         setError(null);
-        const data = await getMaresByYear(currentYear);
+        const data = reviewSeason
+          ? await (await import('@/lib/coverings-review')).getReviewCoverings(controller.signal)
+          : await getMaresByYear(currentYear);
+        if (controller.signal.aborted) return;
         setMares(data);
         setFilteredMares(data);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('Error fetching mares:', err);
         setError(err instanceof Error ? err.message : 'データの取得に失敗しました');
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
-    fetchMares();
-  }, [currentYear]);
+    void fetchMares();
+    return () => controller.abort();
+  }, [currentYear, reviewSeason]);
 
   useEffect(() => {
     let result = [...mares];
@@ -125,6 +133,13 @@ export default function MaresListPage() {
           ))}
         </div>
       </div>
+
+      {reviewSeason && (
+        <Alert className="mb-6">
+          <AlertTitle>非公開の検証 · 2026年</AlertTitle>
+          <AlertDescription>※は配合変更で最終種付けではない記録です。受胎や出産結果ではありません。生産予定日は確認できていないため「-」で表示します。</AlertDescription>
+        </Alert>
+      )}
 
       {error && (
         <Alert variant="destructive" className="mb-6">
@@ -215,7 +230,7 @@ export default function MaresListPage() {
                     </TableCell>
                     <TableCell>{mare.mares.birth_year || '-'}</TableCell>
                     <TableCell>{mare.mares.sire_name || '-'}</TableCell>
-                    <TableCell>{formatDate(mare.cover_date)}</TableCell>
+                    <TableCell>{reviewSeason ? (mare.cover_date?.replace(/-/g, '/') ?? '-') : formatDate(mare.cover_date)}{mare.cover_not_final ? ' ※' : ''}</TableCell>
                     <TableCell>{formatDate(mare.expected_foaling_date)}</TableCell>
                     <TableCell className="text-right">{formatPrize(mare.mares.total_prize)}</TableCell>
                     <TableCell>{mare.mares.best_win_class || '-'}</TableCell>
@@ -273,7 +288,7 @@ export default function MaresListPage() {
                   <dl className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <dt className="font-semibold text-gray-700">種付け日:</dt>
-                      <dd className="text-gray-900">{formatDate(mare.cover_date)}</dd>
+                      <dd className="text-gray-900">{reviewSeason ? (mare.cover_date?.replace(/-/g, '/') ?? '-') : formatDate(mare.cover_date)}{mare.cover_not_final ? ' ※' : ''}</dd>
                     </div>
                     <div className="flex justify-between">
                       <dt className="font-semibold text-gray-700">生産予定日:</dt>
