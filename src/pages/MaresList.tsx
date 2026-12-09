@@ -12,8 +12,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, ExternalLink } from 'lucide-react';
 import { formatDate, formatPrize, formatNumber } from '@/lib/utils/format';
 
-// 2025年が初年度産駒（毎年9月頃に手動でデータ追加、必要に応じて年度を追加）
-const YEARS = [2025];
+// 交配年は、産駒の生年と区別する。
+const YEARS = [2025, 2026];
 
 export default function MaresListPage() {
   const { year } = useParams<{ year: string }>();
@@ -44,7 +44,7 @@ export default function MaresListPage() {
       }
     }
 
-    fetchMares();
+    if (currentYear !== 2026) void fetchMares();
   }, [currentYear]);
 
   useEffect(() => {
@@ -125,6 +125,22 @@ export default function MaresListPage() {
         </div>
       </div>
 
+      {currentYear === 2026 ? (
+        <Card className="max-w-xl">
+          <CardHeader>
+            <CardTitle>2026年の種付頭数：163頭</CardTitle>
+            <CardDescription>社台スタリオンステーション発表。受胎頭数や産駒頭数ではありません。</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-start gap-4">
+            <a href="https://shadai-ss.com/wp/wp-content/uploads/2026/09/SSS_2026MaresBred.pdf" className="inline-flex items-center gap-2 text-primary underline underline-offset-2">
+              社台スタリオンステーションの発表 <ExternalLink aria-hidden="true" className="h-4 w-4" />
+            </a>
+            <a href="https://own.netkeiba.com/db/sire_broodmare.html?id=2019105283&amp;year_select=2026" className="inline-flex items-center gap-2 text-primary underline underline-offset-2">
+              交配牝馬の個別一覧を見る（netkeiba） <ExternalLink aria-hidden="true" className="h-4 w-4" />
+            </a>
+          </CardContent>
+        </Card>
+      ) : (<>
       {error && (
         <Alert variant="destructive" className="mb-6">
           <AlertCircle className="h-4 w-4" />
@@ -326,6 +342,7 @@ export default function MaresListPage() {
           </div>
         </div>
       )}
+      </>)}
     </div>
   );
 }
