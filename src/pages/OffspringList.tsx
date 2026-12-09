@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { isOffspringReview, loadOffspring } from '@/lib/offspring';
@@ -27,17 +28,72 @@ function MotherCell({ offspring }: { offspring: Offspring }) {
 
 const EMPTY_OFFSPRING: Offspring[] = [];
 
+// A Preview-only personal file stays in component memory; it is never sent or saved.
+function decodePreviewFile(text: string): Offspring[] {
+  const raw: unknown = JSON.parse(text);
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 1000) throw new Error('Invalid rows');
+  const ids = new Set<string>();
+  return raw.map((row: unknown) => {
+    if (typeof row !== 'object' || row === null || Array.isArray(row)) throw new Error('Invalid row');
+    const r = row as Record<string, unknown>;
+    const str = (key: string) => {
+      const v = r[key];
+      if (v == null) return null;
+      if (typeof v !== 'string' || v.length > 180) throw new Error('Invalid text');
+      return v.trim() || null;
+    };
+    const id = str('id');
+    const name = str('name');
+    const year = r.birth_year;
+    const sex = str('sex');
+    if (!id || !/^[a-zA-Z0-9_-]{1,80}$/.test(id) || ids.has(id) || !name ||
+        typeof year !== 'number' || !Number.isInteger(year) || year < 1900 || year > 2100 ||
+        (sex && !['牡', '牝', 'セ'].includes(sex))) throw new Error('Invalid values');
+    ids.add(id);
+    const birthDate = str('birth_date');
+    if (birthDate && (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number(birthDate.slice(0, 4)) !== year ||
+        !Number.isFinite(Date.parse(birthDate)) || new Date(birthDate).toISOString().slice(0, 10) !== birthDate)) {
+      throw new Error('Invalid date');
+    }
+    return {
+      id, name, sex, birth_year: year, birth_date: birthDate,
+      mother_netkeiba_id: null,
+      mother_name: str('mother_name'), maternal_grandsire: str('maternal_grandsire'),
+      breeder: str('breeder'), owner: str('owner'),
+    };
+  });
+}
+
 export default function OffspringListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const yearParam = searchParams.get('year');
   const motherParam = searchParams.get('mother');
   const selectedYear = yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null;
 
-  const { data: offspring = EMPTY_OFFSPRING, isPending: loading, isError: error, refetch } = useQuery({
+  const chooser = useRef<HTMLInputElement>(null);
+  const [localRows, setLocalRows] = useState<Offspring[] | null>(null);
+  const [fileError, setFileError] = useState(false);
+  const { data: remoteRows = EMPTY_OFFSPRING, isPending: loading, isError: error, refetch } = useQuery({
     queryKey: ['offspring-list'],
     queryFn: ({ signal }) => loadOffspring(signal),
     retry: false,
   });
+
+  const offspring = isOffspringReview && localRows ? localRows : remoteRows;
+  async function openPreviewFile(event: ChangeEvent<HTMLInputElement>) {
+    if (!isOffspringReview) return;
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 512_000) throw new Error('File too large');
+      setLocalRows(decodePreviewFile(await file.text()));
+      setFileError(false);
+      setSearchParams(new URLSearchParams());
+    } catch {
+      setFileError(true);
+    }
+  }
 
   // 登録データから生年を集めるため、2026年・2027年…と自動で増える
   const years = useMemo(
@@ -82,9 +138,25 @@ export default function OffspringListPage() {
       </div>
 
       {isOffspringReview && (
-        <Alert className="mb-6" role="status">
-          <AlertTitle>プレビュー · 架空データ</AlertTitle>
-          <AlertDescription>表示・操作の確認用です。実在の産駒データではありません。</AlertDescription>
+        <Alert className="mb-6">
+          <AlertTitle>{localRows ? '手元の検証データ' : 'プレビュー · 架空データ'}</AlertTitle>
+          <AlertDescription>
+            {localRows
+              ? '選んだファイルをこの画面でだけ表示しています。サーバーには送信しません。'
+              : '実データを確認するには、手元に保存した検証データ（JSON）を選んでください。'}
+          </AlertDescription>
+          <input ref={chooser} type="file" accept=".json,application/json" onChange={openPreviewFile} hidden />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={() => chooser.current?.click()}>検証データを開く</Button>
+            {localRows && (
+              <Button type="button" variant="ghost" onClick={() => {
+                setLocalRows(null); setFileError(false); setSearchParams(new URLSearchParams());
+              }}>架空データに戻す</Button>
+            )}
+          </div>
+          {fileError && (
+            <p role="alert" className="mt-3 text-sm text-destructive">このファイルは読み込めません。検証データのJSONを選び直してください。</p>
+          )}
         </Alert>
       )}
 
