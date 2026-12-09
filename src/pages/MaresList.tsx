@@ -27,7 +27,7 @@ export default function MaresListPage() {
   const currentYear = year === '2026' ? 2026 : 2025;
   const season = SEASONS[currentYear];
   const reviewSeason = isOwnerDataReview && currentYear === 2026;
-  const publicSummary = !isOwnerDataReview;
+  const publicSummary = !isOwnerDataReview && currentYear === 2026;
 
   const [mares, setMares] = useState<MareListRow[]>([]);
   const [filteredMares, setFilteredMares] = useState<MareListRow[]>([]);
