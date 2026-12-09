@@ -69,19 +69,19 @@ export default function HomePage() {
                 交配牝馬一覧を見る（2025年）
               </Button>
             </Link>
-            {isOffspringEnabled && (
-              <Link
-                to="/offspring"
-                className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-white underline underline-offset-4 hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                産駒一覧を見る
-              </Link>
-            )}
           </motion.div>
         </motion.div>
       </section>
 
-      <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
+      <div className="container relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
+        {isOffspringEnabled && (
+          <Link
+            to="/offspring"
+            className="absolute left-1/2 top-2 z-10 flex min-h-11 w-max -translate-x-1/2 items-center px-3 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            産駒一覧を見る
+          </Link>
+        )}
 
       {/* ドウデュースについて */}
       <motion.section
