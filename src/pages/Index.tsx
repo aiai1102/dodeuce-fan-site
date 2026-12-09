@@ -63,25 +63,20 @@ export default function HomePage() {
             交配牝馬の情報を中心にまとめています。
           </motion.p>
 
-          <motion.div variants={fadeInUp}>
-            <Link to="/mares/2025">
-              <Button size="lg" className="text-lg px-8 py-6 shadow-2xl hover:scale-105 transition-transform">
-                交配牝馬一覧を見る（2025年）
+          <motion.div variants={fadeInUp} className="flex max-w-full flex-col gap-3">
+            {isOffspringEnabled && (
+              <Button asChild size="lg" className="w-full text-lg px-8 py-6 shadow-2xl hover:scale-105 transition-transform">
+                <Link to="/offspring">産駒一覧を見る</Link>
               </Button>
-            </Link>
+            )}
+            <Button asChild size="lg" className="w-full text-lg px-8 py-6 shadow-2xl hover:scale-105 transition-transform">
+              <Link to="/mares/2025">交配牝馬一覧を見る（2025年）</Link>
+            </Button>
           </motion.div>
         </motion.div>
       </section>
 
-      <div className="container relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
-        {isOffspringEnabled && (
-          <Link
-            to="/offspring"
-            className="absolute left-1/2 top-2 z-10 flex min-h-11 w-max -translate-x-1/2 items-center px-3 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            産駒一覧を見る
-          </Link>
-        )}
+      <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
 
       {/* ドウデュースについて */}
       <motion.section
