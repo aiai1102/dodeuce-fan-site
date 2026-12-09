@@ -66,8 +66,25 @@ class MaresOfflineTests(unittest.TestCase):
         self.assertEqual([row["netkeiba_id"] for row in rows], list(IDENTIFIERS))
         self.assertEqual({row["season_year"] for row in rows}, {"2026"})
         self.assertEqual(rows[0]["cover_date"], "2026-04-03")
-        self.assertEqual(rows[2]["cover_date"], "")
+        self.assertEqual(rows[2]["cover_date"], "2026-04-03")
+        self.assertEqual(rows[2]["cover_status"], "not_final")
+        self.assertEqual(rows[0]["cover_status"], "")
         self.assertEqual({row["expected_foaling_date"] for row in rows}, {""})
+
+    def test_server_script_selects_year_and_full_count_label(self):
+        page = listing(IDENTIFIERS).replace(
+            '<select name="year_select"><option value="2026" selected>2026年</option></select>',
+            """<select name="page_select" id="page_select_order">
+            <option value="2026">2026年</option><option value="2025">2025年</option></select>
+            <script>
+            var year_select = "2026";
+            $("#page_select_order").val(year_select);
+            </script>""",
+        ).replace('3 件', '全3件')
+        self.put(1, page)
+        self.assertEqual(self.run_cli(), 0)
+        self.put(1, page.replace('var year_select = "2026"', 'var year_select = "2025"'))
+        self.failure_preserves_prior("選択年度")
 
     def test_2025_is_a_valid_explicit_season(self):
         self.put(1, listing(IDENTIFIERS, year=2025))

@@ -150,6 +150,7 @@ class NetkeibaMatingCSVGenerator:
             else:
                 # ページ2以降はPOSTリクエストでページ番号を送信
                 post_data = {'page': str(page)}
+                url += "&_q=db%2Fsire_broodmare.html"
                 headers = {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'Referer': url
@@ -211,7 +212,8 @@ class NetkeibaMatingCSVGenerator:
             # 種付け日
             cover_date_link = cells[3].find('a')
             cover_date_text = cover_date_link.text.strip() if cover_date_link else cells[3].text.strip()
-            cover_date = self.parse_cover_date(cover_date_text, year)
+            cover_status = "not_final" if cover_date_text.rstrip().endswith("※") else ""
+            cover_date = self.parse_cover_date(cover_date_text.removesuffix("※").strip(), year)
             
             # 交配日だけでは受胎や出産予定は確認できない。既存CSVの列は空欄で維持する。
             expected_foaling_date = ''
@@ -229,7 +231,7 @@ class NetkeibaMatingCSVGenerator:
             representative_offspring_name = ''
             representative_offspring_url = ''
             offspring_cell = cells[8]
-            offspring_link = offspring_cell.find('a', class_='HorseName')
+            offspring_link = offspring_cell.find('a', href=True)
             if offspring_link:
                 representative_offspring_name = offspring_link.text.strip()
                 representative_offspring_url = offspring_link.get('href', '')
@@ -243,6 +245,7 @@ class NetkeibaMatingCSVGenerator:
                 'mare_birth_year': birth_year,
                 'mare_sire_name': sire_name,
                 'cover_date': cover_date or '',
+                'cover_status': cover_status,
                 'expected_foaling_date': expected_foaling_date,
                 'total_prize': total_prize,
                 'best_win_class': best_win_class,
@@ -263,6 +266,15 @@ class NetkeibaMatingCSVGenerator:
                                       'select#year_select option[selected], '
                                       'select[name="year"] option[selected]')
         }
+        # The live page populates its year selector using this server-rendered literal.
+        live_year = {
+            m[1] for tag in soup.select("script:not([src])")
+            if (m := re.search(r'(?m)^\s*var year_select\s*=\s*["\x27]([0-9]{4})["\x27]\s*;', tag.string or ""))
+            and '#page_select_order' in (tag.string or "")
+        }
+        year_options = {node.get("value") for node in soup.select('select#page_select_order[name="page_select"] option[value]')}
+        if live_year and live_year <= year_options:
+            season |= live_year
         if season != {str(year)}:
             raise CollectionError(f"ページ{page}の選択年度を{year}年と確認できません")
 
@@ -287,7 +299,7 @@ class NetkeibaMatingCSVGenerator:
         totals = {
             int(m[1].replace(",", ""))
             for node in soup.select(".Common_Pager .AllItemsNum, .ResultCurrentBox .Txt")
-            if (m := re.fullmatch(r"\s*([0-9]+(?:,[0-9]{3})*)\s*件\s*", node.get_text(" ", strip=True)))
+            if (m := re.fullmatch(r"\s*(?:全\s*)?([0-9]+(?:,[0-9]{3})*)\s*件\s*", node.get_text(" ", strip=True)))
         }
         if len(totals) != 1 or next(iter(totals)) <= 0:
             raise CollectionError(f"ページ{page}の掲載総件数を確認できません")
@@ -365,7 +377,8 @@ class NetkeibaMatingCSVGenerator:
             'offsprings_started',
             'representative_offspring_name',
             'representative_offspring_url',
-            'mare_netkeiba_url'
+            'mare_netkeiba_url',
+            'cover_status',
         ]
         
         target = Path(output_path)
