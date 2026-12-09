@@ -3,6 +3,8 @@ const REVIEW_BRANCH = 'dot/offspring-2026-private-review';
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  const host = String(req.headers?.host ?? '').toLowerCase();
+  if (!host.endsWith('.vercel.app')) return res.status(404).json({ error: 'Not found' });
   if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== REVIEW_BRANCH) {
     return res.status(404).json({ error: 'Not found' });
   }
@@ -13,8 +15,7 @@ export default async function handler(req, res) {
   const ref = process.env.DODEUCE_REVIEW_DB_REF;
   const key = process.env.DODEUCE_REVIEW_DB_PUBLIC_KEY;
   const token = process.env.DODEUCE_REVIEW_DB_TOKEN;
-  if (!/^[a-z0-9]{20}$/.test(ref ?? '') ||
-      ['abfyrhetmcnpaxapwuiv', 'qhawyhhrmresrxkskcuq', 'ytwadqmzgwdqejbvmocc'].includes(ref) ||
+  if (ref !== 'abfyrhetmcnpaxapwuiv' ||
       !key || !/^[a-f0-9]{64}$/.test(token ?? '')) {
     return res.status(503).json({ error: 'Review database unavailable' });
   }
