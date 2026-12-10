@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import { isOffspringEnabled } from '@/lib/offspring';
-import { Calendar, Award, Newspaper } from 'lucide-react';
+import { Calendar, Award, Newspaper, Play } from 'lucide-react';
 import { NewsList } from '@/components/news/NewsList';
 import { getNews } from '@/lib/supabase/queries';
 import type { News } from '@/lib/types';
@@ -179,21 +179,21 @@ export default function HomePage() {
         <h2 className="mb-8 text-center text-4xl font-bold">主要勝鞍</h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[
-            { year: '2021', race: '朝日杯フューチュリティステークス', grade: 'G1', place: '阪神' },
-            { year: '2022', race: '東京優駿（日本ダービー）', grade: 'G1', place: '東京' },
-            { year: '2023', race: '京都記念', grade: 'G2', place: '京都' },
-            { year: '2023', race: '有馬記念', grade: 'G1', place: '中山' },
-            { year: '2024', race: '天皇賞（秋）', grade: 'G1', place: '東京' },
-            { year: '2024', race: 'ジャパンカップ', grade: 'G1', place: '東京' },
+            { year: '2021', race: '朝日杯フューチュリティステークス', grade: 'G1', place: '阪神', replayUrl: 'https://www.youtube.com/watch?v=y1SbRBaO8wQ' },
+            { year: '2022', race: '東京優駿（日本ダービー）', grade: 'G1', place: '東京', replayUrl: 'https://www.youtube.com/watch?v=KbWXWvJM_4k' },
+            { year: '2023', race: '京都記念', grade: 'G2', place: '阪神', replayUrl: 'https://www.youtube.com/watch?v=m0kHvpKKjPM' },
+            { year: '2023', race: '有馬記念', grade: 'G1', place: '中山', replayUrl: 'https://www.youtube.com/watch?v=L-fEJ6xvcPQ' },
+            { year: '2024', race: '天皇賞（秋）', grade: 'G1', place: '東京', replayUrl: 'https://www.youtube.com/watch?v=yMsQ4AC60xk' },
+            { year: '2024', race: 'ジャパンカップ', grade: 'G1', place: '東京', replayUrl: 'https://www.youtube.com/watch?v=E7ZkMYq2mlQ' },
           ].map((race, index) => (
             <motion.div
-              key={index}
+              key={race.race}
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: index * 0.1 }}
             >
-              <Card className="h-full hover:shadow-xl transition-all">
+              <Card className="flex h-full flex-col hover:shadow-xl transition-all">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
                     <span className={`px-3 py-1 rounded-full text-sm font-bold ${
@@ -214,6 +214,19 @@ export default function HomePage() {
                     </span>
                   </CardDescription>
                 </CardHeader>
+                <CardContent className="mt-auto">
+                  <Button asChild variant="outline" className="w-full">
+                    <a
+                      href={race.replayUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${race.race}のレース映像を見る（JRA公式・別タブ）`}
+                    >
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                      レース映像を見る
+                    </a>
+                  </Button>
+                </CardContent>
               </Card>
             </motion.div>
           ))}
