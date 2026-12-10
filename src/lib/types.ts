@@ -1,4 +1,13 @@
 // Database Types
+export interface News {
+  id: string;
+  title: string;
+  url: string;
+  source_name: string;
+  published_at: string;
+  created_at: string;
+}
+
 export interface Mare {
   id: string;
   netkeiba_id: string;
