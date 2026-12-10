@@ -169,7 +169,7 @@ export default function OffspringListPage() {
                       <TableHead className="w-[150px]">母父</TableHead>
                       <TableHead className="w-[150px]">生産者</TableHead>
                       <TableHead className="w-[170px]">厩舎</TableHead>
-                      {isOwnerDataReview && <TableHead className="w-[150px]">馬主</TableHead>}
+                      <TableHead className="w-[180px]">馬主</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -187,7 +187,7 @@ export default function OffspringListPage() {
                         <TableCell>{o.maternal_grandsire || '-'}</TableCell>
                         <TableCell>{o.breeder || '-'}</TableCell>
                         <TableCell><TrainerCell offspring={o} /></TableCell>
-                        {isOwnerDataReview && <TableCell>{o.owner || '-'}</TableCell>}
+                        <TableCell>{o.owner?.trim() || '-'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -230,12 +230,10 @@ export default function OffspringListPage() {
                           <dt className="shrink-0 font-semibold text-gray-700">厩舎:</dt>
                           <dd className="text-right text-gray-900"><TrainerCell offspring={o} /></dd>
                         </div>
-                        {isOwnerDataReview && (
-                          <div className="flex justify-between gap-4">
-                            <dt className="shrink-0 font-semibold text-gray-700">馬主:</dt>
-                            <dd className="text-right text-gray-900">{o.owner || '-'}</dd>
-                          </div>
-                        )}
+                        <div className="flex justify-between gap-4">
+                          <dt className="shrink-0 font-semibold text-gray-700">馬主:</dt>
+                          <dd className="text-right text-gray-900">{o.owner?.trim() || '-'}</dd>
+                        </div>
                       </dl>
                     </CardContent>
                   </Card>

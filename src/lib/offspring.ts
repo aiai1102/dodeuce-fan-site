@@ -64,19 +64,31 @@ export async function loadOffspring(signal: AbortSignal): Promise<Offspring[]> {
   const supabase = createClient();
   const rows: Offspring[] = [];
   const pageSize = 250;
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await supabase
+  const publicColumns = 'id,name,sex,birth_year,birth_date,mother_name,maternal_grandsire,breeder,trainer_name,trainer_status,source_name,source_url' as const;
+  const ownerColumns = `${publicColumns},owner` as const;
+  let includeOwner = true;
+  const fetchPage = (offset: number, columns: typeof publicColumns | typeof ownerColumns) => supabase
       .from('dodeuce_offspring_catalog')
-      .select('id,name,sex,birth_year,birth_date,mother_name,maternal_grandsire,breeder,trainer_name,trainer_status,source_name,source_url')
+      .select(columns)
       .order('birth_year', { ascending: false, nullsFirst: false })
       .order('name')
       .order('id')
       .range(offset, offset + pageSize - 1)
       .abortSignal(signal);
 
+  for (let offset = 0; ; offset += pageSize) {
+    let { data, error } = await fetchPage(offset, includeOwner ? ownerColumns : publicColumns);
+    // A preview or a rolling deploy can still be connected to the pre-migration database.
+    if (offset === 0 && includeOwner && error?.code === '42703') {
+      includeOwner = false;
+      ({ data, error } = await fetchPage(offset, publicColumns));
+    }
     if (error) throw error;
-    const page = data ?? [];
-    const batch = page.map((row) => ({ ...row, mother_netkeiba_id: null, owner: null }));
+    const page: unknown[] = data ?? [];
+    const batch = page.map((row) => {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
+      return { ...row, mother_netkeiba_id: null, owner: 'owner' in row ? row.owner : null };
+    });
     if (!batch.every(isOffspringRow)) throw new Error('産駒データの形式が正しくありません');
     rows.push(...batch);
     if (page.length < pageSize) return rows;
