@@ -25,16 +25,6 @@ function MotherCell({ offspring }: { offspring: Offspring }) {
   );
 }
 
-const officialSourceHosts = new Set(['www.jrha.or.jp', 'www.northernfarm-mixed-sale.jp', 'inseltc.com']);
-
-function SourceCell({ offspring }: { offspring: Offspring }) {
-  if (!offspring.source_url || !offspring.source_name) return <>-</>;
-  let url: URL;
-  try { url = new URL(offspring.source_url); } catch { return <>-</>; }
-  if (!url || url.protocol !== 'https:' || !officialSourceHosts.has(url.host)) return <>-</>;
-  return <a href={url.href} className="text-primary underline underline-offset-2">{offspring.source_name}</a>;
-}
-
 function TrainerCell({ offspring }: { offspring: Offspring }) {
   const { trainer_name, trainer_status } = offspring;
   if (!trainer_name?.trim()) return <>-</>;
@@ -179,7 +169,7 @@ export default function OffspringListPage() {
                       <TableHead className="w-[150px]">母父</TableHead>
                       <TableHead className="w-[150px]">生産者</TableHead>
                       <TableHead className="w-[170px]">厩舎</TableHead>
-                      <TableHead className="w-[150px]">{isOwnerDataReview ? "馬主" : "出典"}</TableHead>
+                      {isOwnerDataReview && <TableHead className="w-[150px]">馬主</TableHead>}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -197,7 +187,7 @@ export default function OffspringListPage() {
                         <TableCell>{o.maternal_grandsire || '-'}</TableCell>
                         <TableCell>{o.breeder || '-'}</TableCell>
                         <TableCell><TrainerCell offspring={o} /></TableCell>
-                        <TableCell>{isOwnerDataReview ? (o.owner || '-') : <SourceCell offspring={o} />}</TableCell>
+                        {isOwnerDataReview && <TableCell>{o.owner || '-'}</TableCell>}
                       </TableRow>
                     ))}
                   </TableBody>
@@ -240,10 +230,12 @@ export default function OffspringListPage() {
                           <dt className="shrink-0 font-semibold text-gray-700">厩舎:</dt>
                           <dd className="text-right text-gray-900"><TrainerCell offspring={o} /></dd>
                         </div>
-                        <div className="flex justify-between gap-4">
-                          <dt className="shrink-0 font-semibold text-gray-700">{isOwnerDataReview ? "馬主:" : "出典:"}</dt>
-                          <dd className="text-right text-gray-900">{isOwnerDataReview ? (o.owner || '-') : <SourceCell offspring={o} />}</dd>
-                        </div>
+                        {isOwnerDataReview && (
+                          <div className="flex justify-between gap-4">
+                            <dt className="shrink-0 font-semibold text-gray-700">馬主:</dt>
+                            <dd className="text-right text-gray-900">{o.owner || '-'}</dd>
+                          </div>
+                        )}
                       </dl>
                     </CardContent>
                   </Card>
