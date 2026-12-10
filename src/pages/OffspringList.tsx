@@ -106,15 +106,6 @@ export default function OffspringListPage() {
         </Alert>
       )}
 
-      {!isOwnerDataReview && (
-        <Alert className="mb-6" role="status">
-          <AlertTitle>公式資料で確認できた産駒</AlertTitle>
-          <AlertDescription>セール主催者やクラブが公表した情報から掲載しています。初年度産駒の全頭ではありません。{' '}
-            <a href="https://own.netkeiba.com/db/progeny_list.html?id=2019105283" className="text-primary underline underline-offset-2">netkeibaの産駒一覧を見る</a>
-          </AlertDescription>
-        </Alert>
-      )}
-
       {error && (
         <Alert variant="destructive" className="mb-6">
           <AlertCircle className="h-4 w-4" />
