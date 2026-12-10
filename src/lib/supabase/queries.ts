@@ -159,6 +159,26 @@ export async function getNews(limit?: number): Promise<News[]> {
   return data || [];
 }
 
+// Read the whole public archive without relying on the Data API row cap.
+export async function getAllNews(): Promise<News[]> {
+  const supabase = createClient();
+  const pageSize = 100;
+  const items: News[] = [];
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.from('news')
+      .select('id,title,url,source_name,published_at,created_at')
+      .order('published_at', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + pageSize - 1);
+
+    if (error) throw error;
+    items.push(...data);
+    if (data.length < pageSize) return items;
+  }
+}
+
 export async function createNews(news: Omit<News, 'id' | 'created_at'>): Promise<News> {
   const supabase = createClient();
 
