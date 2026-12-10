@@ -160,6 +160,11 @@ export default function HomePage() {
             <h2 className="text-center text-4xl font-bold">ニュース</h2>
           </div>
           <NewsList news={news} />
+            <div className="mt-6 flex justify-center">
+              <Button asChild variant="outline">
+                <Link to="/news">ニュース一覧を見る</Link>
+              </Button>
+            </div>
         </motion.section>
       )}
 

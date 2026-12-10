@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import Index from './pages/Index';
+import NewsArchive from './pages/NewsArchive';
 import MaresList from './pages/MaresList';
 import OffspringList from './pages/OffspringList';
 import { isOffspringEnabled } from '@/lib/offspring';
@@ -46,6 +47,7 @@ const App = () => {
             <main className="flex-1 overflow-x-hidden">
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/news" element={<NewsArchive />} />
                 <Route path="/mares/:year" element={<MaresList />} />
                 {isOffspringEnabled && <Route path="/offspring" element={<OffspringList />} />}
                 <Route path="/admin/login" element={<AdminLogin />} />

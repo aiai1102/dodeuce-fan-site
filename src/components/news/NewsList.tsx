@@ -7,18 +7,21 @@ import { formatDate } from '@/lib/utils/format';
 
 interface NewsListProps {
   news: News[];
+  animate?: boolean;
 }
 
-export function NewsList({ news }: NewsListProps) {
+export function NewsList({ news, animate = true }: NewsListProps) {
   return (
     <div className="space-y-4">
       {news.map((item, index) => (
         <motion.div
           key={item.id}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: index * 0.1 }}
+          {...(animate ? {
+            initial: { opacity: 0, y: 20 },
+            whileInView: { opacity: 1, y: 0 },
+            viewport: { once: true },
+            transition: { duration: 0.4, delay: index * 0.1 },
+          } : {})}
         >
           <Card className="hover:shadow-lg transition-all">
             <CardContent className="p-6">
