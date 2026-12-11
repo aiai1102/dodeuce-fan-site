@@ -1,17 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { isOwnerDataReview, loadOffspring } from '@/lib/offspring';
 import type { Offspring } from '@/lib/offspring';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, ArrowLeft, Star, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Search, Star, X } from 'lucide-react';
 import { formatDate } from '@/lib/utils/format';
 
 const NOT_LISTED_NOTE = '掲載がないことは、産駒がいないことや未誕生であることを意味しません。';
 const FAVORITES_KEY = 'dodeuce.offspring-favorites.v1';
+
+function normalizeHorseName(value: string) {
+  return value.normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+}
 
 function readFavorites(): Set<string> {
   try {
@@ -73,6 +80,12 @@ const EMPTY_OFFSPRING: Offspring[] = [];
 export default function OffspringListPage() {
   const [favorites, setFavorites] = useState(readFavorites);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [horseQuery, setHorseQuery] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
+  const queryTerms = useMemo(
+    () => normalizeHorseName(horseQuery).trim().split(/\s+/).filter(Boolean),
+    [horseQuery],
+  );
   const [storageFailed, setStorageFailed] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const yearParam = searchParams.get('year');
@@ -99,13 +112,17 @@ export default function OffspringListPage() {
 
   const filteredOffspring = useMemo(
     () =>
-      offspring.filter(
-        (o) =>
-          (selectedYear === null || o.birth_year === selectedYear) &&
-          (!motherParam || o.mother_netkeiba_id === motherParam) &&
-          (!favoritesOnly || favorites.has(o.id))
-      ),
-    [offspring, selectedYear, motherParam, favoritesOnly, favorites]
+      offspring.filter((o) => {
+        if ((selectedYear !== null && o.birth_year !== selectedYear) ||
+            (motherParam && o.mother_netkeiba_id !== motherParam) ||
+            (favoritesOnly && !favorites.has(o.id))) return false;
+        if (queryTerms.length === 0) return true;
+
+        const name = normalizeHorseName(o.name);
+        const mother = normalizeHorseName(o.mother_name ?? '');
+        return queryTerms.every((term) => name.includes(term) || mother.includes(term));
+      }),
+    [offspring, selectedYear, motherParam, favoritesOnly, favorites, queryTerms]
   );
 
   const toggleFavorite = (id: string) => {
@@ -159,6 +176,39 @@ export default function OffspringListPage() {
 
       {!loading && !error && (
         <>
+          {offspring.length > 0 && (
+            <div className="mb-4 max-w-md">
+              <Label htmlFor="offspring-name-search">産駒名・母名で検索</Label>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden="true" />
+                  <Input
+                    id="offspring-name-search"
+                    ref={searchInput}
+                    type="search"
+                    autoComplete="off"
+                    className="h-11 pl-9 text-base [&::-webkit-search-cancel-button]:hidden"
+                    placeholder="例：ロベリア"
+                    value={horseQuery}
+                    onChange={(event) => setHorseQuery(event.target.value)}
+                  />
+                </div>
+                {horseQuery && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => {
+                      setHorseQuery('');
+                      searchInput.current?.focus();
+                    }}
+                  >
+                    クリア
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
           {years.length > 0 && (
             <div className="mb-6">
               <div className="flex flex-wrap gap-2" role="group" aria-label="生年で絞り込む">
@@ -217,12 +267,14 @@ export default function OffspringListPage() {
 
           {filteredOffspring.length === 0 ? (
             <div className="rounded-lg border bg-white p-8 text-center shadow-sm">
-              <p className="font-semibold text-gray-900">
+              <p className="font-semibold text-gray-900" role="status">
                 {offspring.length === 0
                   ? '現在、掲載している産駒はありません'
-                  : favoritesOnly
-                    ? 'この条件に星付きの馬はいません'
-                    : '条件に該当する産駒は掲載されていません'}
+                  : queryTerms.length > 0
+                    ? 'この条件に一致する産駒はいません'
+                    : favoritesOnly
+                      ? 'この条件に星付きの馬はいません'
+                      : '条件に該当する産駒は掲載されていません'}
               </p>
               {favoritesOnly ? (
                 <Button type="button" variant="outline" className="mt-3" onClick={() => setFavoritesOnly(false)}>
@@ -234,7 +286,7 @@ export default function OffspringListPage() {
             </div>
           ) : (
             <>
-              <div className="mb-4 text-sm text-gray-600">{filteredOffspring.length}頭の産駒が見つかりました</div>
+              <div className="mb-4 text-sm text-gray-600" role="status">{filteredOffspring.length}頭の産駒が見つかりました</div>
 
               {/* PC版テーブル */}
               <div className="hidden overflow-x-auto rounded-lg border bg-white shadow-sm md:block">
