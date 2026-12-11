@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { isOwnerDataReview, loadOffspring } from '@/lib/offspring';
@@ -7,10 +7,45 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, ArrowLeft, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Star, X } from 'lucide-react';
 import { formatDate } from '@/lib/utils/format';
 
 const NOT_LISTED_NOTE = '掲載がないことは、産駒がいないことや未誕生であることを意味しません。';
+const FAVORITES_KEY = 'dodeuce.offspring-favorites.v1';
+
+function readFavorites(): Set<string> {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(FAVORITES_KEY) ?? '[]');
+    return new Set(Array.isArray(stored)
+      ? stored.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+      : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function FavoriteButton({ name, selected, onToggle }: {
+  name: string;
+  selected: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="h-11 w-11 shrink-0 text-gray-500 hover:text-amber-700 md:h-9 md:w-9"
+      aria-label={`${name}を気になる馬にする`}
+      aria-pressed={selected}
+      onClick={onToggle}
+    >
+      <Star
+        aria-hidden="true"
+        className={selected ? 'h-5 w-5 fill-amber-400 text-amber-700' : 'h-5 w-5'}
+      />
+    </Button>
+  );
+}
 
 function MotherCell({ offspring }: { offspring: Offspring }) {
   const name = offspring.mother_name || '—';
@@ -36,6 +71,9 @@ function TrainerCell({ offspring }: { offspring: Offspring }) {
 const EMPTY_OFFSPRING: Offspring[] = [];
 
 export default function OffspringListPage() {
+  const [favorites, setFavorites] = useState(readFavorites);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const yearParam = searchParams.get('year');
   const motherParam = searchParams.get('mother');
@@ -64,10 +102,24 @@ export default function OffspringListPage() {
       offspring.filter(
         (o) =>
           (selectedYear === null || o.birth_year === selectedYear) &&
-          (!motherParam || o.mother_netkeiba_id === motherParam)
+          (!motherParam || o.mother_netkeiba_id === motherParam) &&
+          (!favoritesOnly || favorites.has(o.id))
       ),
-    [offspring, selectedYear, motherParam]
+    [offspring, selectedYear, motherParam, favoritesOnly, favorites]
   );
+
+  const toggleFavorite = (id: string) => {
+    const next = new Set(favorites);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setFavorites(next);
+    try {
+      window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
+      setStorageFailed(false);
+    } catch {
+      setStorageFailed(true);
+    }
+  };
 
   const updateParam = (key: 'year' | 'mother', value: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -109,7 +161,7 @@ export default function OffspringListPage() {
         <>
           {years.length > 0 && (
             <div className="mb-6">
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="生年で絞り込む">
                 <Button
                   aria-pressed={selectedYear === null}
                   variant={selectedYear === null ? 'default' : 'outline'}
@@ -130,6 +182,24 @@ export default function OffspringListPage() {
                   </Button>
                 ))}
               </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant={favoritesOnly ? 'default' : 'outline'}
+                  aria-pressed={favoritesOnly}
+                  onClick={() => setFavoritesOnly((active) => !active)}
+                  className="gap-2"
+                >
+                  <Star aria-hidden="true" className="h-4 w-4" />
+                  星付きだけ
+                </Button>
+                <p className="text-xs text-gray-600">星はこのブラウザに保存されます。</p>
+              </div>
+              {storageFailed && (
+                <p className="mt-2 text-sm text-amber-800" role="status">
+                  このブラウザでは星を保存できません。ページを閉じると星は消えます。
+                </p>
+              )}
             </div>
           )}
 
@@ -148,9 +218,19 @@ export default function OffspringListPage() {
           {filteredOffspring.length === 0 ? (
             <div className="rounded-lg border bg-white p-8 text-center shadow-sm">
               <p className="font-semibold text-gray-900">
-                {offspring.length === 0 ? '現在、掲載している産駒はありません' : '条件に該当する産駒は掲載されていません'}
+                {offspring.length === 0
+                  ? '現在、掲載している産駒はありません'
+                  : favoritesOnly
+                    ? 'この条件に星付きの馬はいません'
+                    : '条件に該当する産駒は掲載されていません'}
               </p>
-              <p className="mt-2 text-sm text-gray-600">{NOT_LISTED_NOTE}</p>
+              {favoritesOnly ? (
+                <Button type="button" variant="outline" className="mt-3" onClick={() => setFavoritesOnly(false)}>
+                  星の絞り込みを解除
+                </Button>
+              ) : (
+                <p className="mt-2 text-sm text-gray-600">{NOT_LISTED_NOTE}</p>
+              )}
             </div>
           ) : (
             <>
@@ -176,7 +256,10 @@ export default function OffspringListPage() {
                     {filteredOffspring.map((o) => (
                       <TableRow key={o.id}>
                         <TableCell className="font-medium">
-                          {o.name}
+                          <div className="flex items-center gap-1">
+                            <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
+                            <span>{o.name}</span>
+                          </div>
                         </TableCell>
                         <TableCell>{o.sex || '-'}</TableCell>
                         <TableCell>{o.birth_year || '-'}</TableCell>
@@ -199,12 +282,15 @@ export default function OffspringListPage() {
                 {filteredOffspring.map((o) => (
                   <Card key={o.id}>
                     <CardHeader>
-                      <CardTitle className="text-lg">
-                        {o.name}
-                      </CardTitle>
-                      <CardDescription>
-                        性別: {o.sex || '-'} / 生年: {o.birth_year || '-'}
-                      </CardDescription>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-1.5">
+                          <CardTitle className="text-lg">{o.name}</CardTitle>
+                          <CardDescription>
+                            性別: {o.sex || '-'} / 生年: {o.birth_year || '-'}
+                          </CardDescription>
+                        </div>
+                        <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
+                      </div>
                     </CardHeader>
                     <CardContent>
                       <dl className="space-y-2 text-sm">
