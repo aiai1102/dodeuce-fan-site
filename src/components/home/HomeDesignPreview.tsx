@@ -8,25 +8,21 @@ function FanHomeHero() {
 
   return (
     <section aria-labelledby="fan-home-title" className="bg-[#f8f5fb]">
-      <div className="bg-[#21142d] text-white">
-        <div className="mx-auto grid max-w-7xl items-center lg:grid-cols-[0.9fr_1.1fr] lg:gap-7 lg:px-8 lg:py-10">
-          <div className="px-5 pb-4 pt-5 sm:px-8 sm:py-7 lg:px-4">
-            <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#f8dfaa]">
-              <span className="h-px w-5 bg-current" aria-hidden="true" /> 非公式ファンサイト
-            </p>
-            <h1 id="fan-home-title" className="text-[clamp(1.5rem,7.6vw,3.3rem)] font-black leading-[1.15] tracking-tight">
-              <span className="block">ドウデュース</span><span className="block">応援サイト</span>
-            </h1>
-            <p className="mt-3 text-sm font-semibold leading-relaxed text-[#faf0df] sm:text-lg">あの走りを、これからも。</p>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#eee5f4] sm:mt-2 sm:text-sm">名レースを振り返りながら、種牡馬としての歩みと産駒たちを応援する場所です。</p>
-          </div>
-          <figure className="relative mx-4 mb-4 overflow-hidden rounded-lg sm:mx-8 sm:mb-6 lg:mx-0 lg:mb-0">
-            <img src="/images/tenno-sho-2024.jpg" alt="天皇賞（秋）の優勝馬着をまとったドウデュース" width="1620" height="1080" fetchPriority="high" className="block aspect-[2/1] w-full object-cover object-[69%_78%] sm:aspect-[2.4] lg:aspect-[3/2]" />
-            <figcaption className="absolute bottom-2 right-2 rounded bg-[#21142d] px-2 py-1 text-[11px] font-semibold leading-snug text-white sm:bottom-3 sm:right-3">
-              2024年 天皇賞（秋）
-            </figcaption>
-          </figure>
+      <div className="relative isolate flex min-h-[23rem] items-start overflow-hidden bg-[#21142d] text-white sm:min-h-[29rem] lg:min-h-[35rem] lg:items-center">
+        <img src="/images/tenno-sho-2024.jpg" alt="天皇賞（秋）の優勝馬着をまとったドウデュース" width="1620" height="1080" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[69%_72%] lg:object-[center_70%]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_100%_69%_at_0%_0%,#160e20_24%,#160e20e6_49%,#160e2099_68%,transparent_100%)] lg:[background:linear-gradient(90deg,#160e20fa_0%,#160e20e6_20%,#160e20ac_37%,transparent_66%)]" />
+        <div className="relative mx-auto w-full max-w-7xl px-5 pb-24 pt-6 sm:px-8 sm:pt-9 lg:px-12 lg:py-16">
+          <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#f8dfaa]">
+            <span className="h-px w-5 bg-current" aria-hidden="true" /> 非公式ファンサイト
+          </p>
+          <h1 id="fan-home-title" className="text-[clamp(1.65rem,8.6vw,4rem)] font-black leading-[1.15] tracking-tight">
+            <span className="block">ドウデュース</span><span className="block">応援サイト</span>
+          </h1>
+          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#faf0df] sm:text-lg">あの走りを、これからも。</p>
         </div>
+        <p className="absolute bottom-3 right-3 rounded bg-[#21142d]/95 px-2 py-1 text-[11px] font-semibold leading-snug text-white sm:bottom-4 sm:right-5">
+          2024年 天皇賞（秋）
+        </p>
       </div>
       <div className="mx-auto max-w-5xl px-4 py-3 sm:px-8 sm:py-5">
         <nav aria-label="ドウデュースをもっと知る" className="grid gap-2 sm:grid-cols-2 sm:gap-3">
