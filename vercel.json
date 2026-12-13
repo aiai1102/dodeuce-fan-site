@@ -17,8 +17,37 @@
       "destination": "/_pages/news.html"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/offspring/detail",
+      "destination": "/api/foal-page?legacy=1"
+    },
+    {
+      "source": "/offspring/:catalogId",
+      "destination": "/api/foal-page?catalogId=:catalogId"
+    },
+    {
+      "source": "/admin",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/admin/login",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/admin/import",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/admin/mares",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/admin/news",
       "destination": "/_pages/app.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/foal-page.js": {
+      "includeFiles": "dist/_pages/app.html"
+    }
+  }
 }

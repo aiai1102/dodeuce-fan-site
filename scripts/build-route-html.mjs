@@ -36,7 +36,10 @@ const paths = seo.pages.map(({ path }) => path);
 if (paths[0] !== '/' || new Set(paths).size !== paths.length) throw new Error('Invalid SEO page paths.');
 const expected = [
   ...paths.slice(1).map((path) => ({ source: path, destination: `/_pages${path}.html` })),
-  { source: '/((?!api/).*)', destination: '/_pages/app.html' },
+  { source: '/offspring/detail', destination: '/api/foal-page?legacy=1' },
+  { source: '/offspring/:catalogId', destination: '/api/foal-page?catalogId=:catalogId' },
+  ...['/admin', '/admin/login', '/admin/import', '/admin/mares', '/admin/news']
+    .map((source) => ({ source, destination: '/_pages/app.html' })),
 ];
 if (JSON.stringify(config.rewrites) !== JSON.stringify(expected)) {
   throw new Error('Keep the Vercel route rewrites in sync with seo-pages.json.');
@@ -47,7 +50,10 @@ for (const page of seo.pages) {
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, render(page, `${seo.origin}${page.path}`));
 }
-await writeFile(join(outDir, '_pages/app.html'), render(seo.fallback));
+await writeFile(join(outDir, '_pages/app.html'), render(seo.fallback)
+  .replace(/(<title>[\s\S]*?<meta name="twitter:description"[^>]+>)/, '<!-- FOAL_HEAD_START -->$1<!-- FOAL_HEAD_END -->'));
+await writeFile(join(outDir, '404.html'), render({ title: 'ページが見つかりません | ドウデュース応援サイト',
+  description: '指定されたページは見つかりませんでした。' }));
 const urls = paths.map((path) => `  <url><loc>${escape(seo.origin + path)}</loc></url>`);
 await writeFile(join(outDir, 'sitemap.xml'), [
   '<?xml version="1.0" encoding="UTF-8"?>',

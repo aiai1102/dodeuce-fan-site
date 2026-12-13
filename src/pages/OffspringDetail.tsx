@@ -1,5 +1,5 @@
-import { useLayoutEffect } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,8 @@ import { loadOffspring, type Offspring } from '@/lib/offspring';
 import { useOffspringFavorites } from '@/lib/offspring-favorites';
 import { getListPosition, type OffspringNavigationState } from '@/lib/offspring-list-position';
 import { getOffspringMilestones } from '@/lib/offspring-milestones';
+import { setPageHead } from '@/lib/route-head';
+import { foalSeo, FOAL_ORIGIN, FOAL_ID } from '@/lib/foal-seo.mjs';
 const formatCalendarDate = (date: string) => date.replace(/-/g, '/');
 
 function GrowthTimeline({ horse }: { horse: Offspring }) {
@@ -43,7 +45,9 @@ export default function OffspringDetail() {
   const location = useLocation();
   const navigate = useNavigate();
   const navState = location.state as OffspringNavigationState | null;
-  const horseId = params.get('horse');
+  const { catalogId } = useParams<{ catalogId: string }>();
+  const requestedId = catalogId ?? params.get('horse');
+  const horseId = requestedId && FOAL_ID.test(requestedId) ? requestedId : null;
   const { favorites, storageFailed, toggleFavorite } = useOffspringFavorites();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['offspring-list'],
@@ -56,6 +60,11 @@ export default function OffspringDetail() {
   }, [horseId]);
 
   const horse = data?.find(({ id }) => id === horseId);
+  useEffect(() => {
+    // Preserve server-authored metadata while the client query is loading.
+    if (horse) setPageHead(foalSeo(horse), FOAL_ORIGIN + '/offspring/' + encodeURIComponent(horse.id));
+    else if (!isPending || !horseId) setPageHead({ title: '産駒詳細 | ドウデュース応援サイト', description: 'ドウデュース産駒のプロフィール。' }, null);
+  }, [horse, horseId, isPending]);
   const trainerStatus = horse?.trainer_status === 'planned' ? '（予定）'
     : horse?.trainer_status === 'listed' ? '（掲載情報）' : '';
 

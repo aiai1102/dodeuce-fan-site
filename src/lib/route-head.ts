@@ -5,8 +5,10 @@ import seo from './seo-pages.json';
 export function updateRouteHead(pathname: string) {
   const path = pathname.replace(/\/+$/, '') || '/';
   const page = seo.pages.find((entry) => entry.path === path);
-  const { title, description } = page ?? seo.fallback;
-  const canonicalUrl = page ? seo.origin + page.path : null;
+  setPageHead(page ?? seo.fallback, page ? seo.origin + page.path : null);
+}
+
+export function setPageHead({ title, description }: { title: string; description: string }, canonicalUrl: string | null) {
 
   document.title = title;
   for (const [selector, value] of [
