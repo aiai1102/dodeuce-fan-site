@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { PUBLIC_COVERING_SEASONS, resolveVerifiedCoverings } from '@/lib/offspring-coverings';
 import type { Offspring } from '@/lib/offspring';
@@ -41,7 +41,6 @@ function RelatedFoals({ foals }: { foals?: Offspring[] }) {
 export default function MaresListPage() {
   const { year } = useParams<{ year: string }>();
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
   const currentYear = year === '2026' ? 2026 : 2025;
   const season = SEASONS[currentYear];
   const reviewSeason = isOwnerDataReview && currentYear === 2026;
@@ -55,7 +54,6 @@ export default function MaresListPage() {
   const [sortField, setSortField] = useState<SortField>('cover_date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const relatedEnabled = !isOwnerDataReview && PUBLIC_COVERING_SEASONS.some(year => year === currentYear);
-  const coverId = relatedEnabled ? params.get('cover') : null;
   const { data: offspring } = useQuery({
     queryKey: ['offspring-list'],
     queryFn: ({ signal }) => loadOffspring(signal),
@@ -71,12 +69,6 @@ export default function MaresListPage() {
     }
     return grouped;
   }, [offspring, mares, relatedEnabled]);
-  const displayMares = coverId ? mares.filter(mare => mare.id === coverId) : filteredMares;
-  const clearCover = () => {
-    const next = new URLSearchParams(params);
-    next.delete('cover');
-    setParams(next);
-  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -255,13 +247,7 @@ export default function MaresListPage() {
             </div>
           </div>
 
-          {coverId && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-              <span>{displayMares.length ? '産駒の母馬を表示中' : '指定された交配記録が見つかりません'}</span>
-              <Button variant="outline" size="sm" onClick={clearCover}>一覧に戻る</Button>
-            </div>
-          )}
-          <div className="mb-4 text-sm text-gray-600">{displayMares.length}件の牝馬が見つかりました</div>
+          <div className="mb-4 text-sm text-gray-600">{filteredMares.length}件の牝馬が見つかりました</div>
 
           {/* PC版テーブル */}
           <div className="hidden overflow-x-auto rounded-lg border bg-white shadow-sm md:block">
@@ -280,7 +266,7 @@ export default function MaresListPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {displayMares.map((mare) => (
+                {filteredMares.map((mare) => (
                   <TableRow key={mare.id}>
                     <TableCell className="font-medium">
                       {mare.mares.netkeiba_url ? (
@@ -332,7 +318,7 @@ export default function MaresListPage() {
 
           {/* スマホ版カード */}
           <div className="space-y-4 md:hidden">
-            {displayMares.map((mare) => (
+            {filteredMares.map((mare) => (
               <Card key={mare.id}>
                 <CardHeader>
                   <CardTitle className="text-lg">
