@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { isOwnerDataReview, loadOffspring } from '@/lib/offspring';
 import type { Offspring } from '@/lib/offspring';
@@ -9,49 +9,17 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, ArrowLeft, ChevronRight, Search, Star, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronRight, Search, X } from 'lucide-react';
 import { formatDate } from '@/lib/utils/format';
+import { OffspringFavoriteButton } from '@/components/offspring/OffspringFavoriteButton';
+import { useOffspringFavorites } from '@/lib/offspring-favorites';
+import { getListPosition, rememberListPosition, type OffspringNavigationState } from '@/lib/offspring-list-position';
 
 const NOT_LISTED_NOTE = '掲載がないことは、産駒がいないことや未誕生であることを意味しません。';
-const FAVORITES_KEY = 'dodeuce.offspring-favorites.v1';
 
 function normalizeHorseName(value: string) {
   return value.normalize('NFKC').toLowerCase()
     .replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
-}
-
-function readFavorites(): Set<string> {
-  try {
-    const stored: unknown = JSON.parse(window.localStorage.getItem(FAVORITES_KEY) ?? '[]');
-    return new Set(Array.isArray(stored)
-      ? stored.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
-      : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function FavoriteButton({ name, selected, onToggle }: {
-  name: string;
-  selected: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className="h-11 w-11 shrink-0 text-gray-500 hover:text-amber-700 md:h-9 md:w-9"
-      aria-label={`${name}を気になる馬にする`}
-      aria-pressed={selected}
-      onClick={onToggle}
-    >
-      <Star
-        aria-hidden="true"
-        className={selected ? 'h-5 w-5 fill-amber-400 text-amber-700' : 'h-5 w-5'}
-      />
-    </Button>
-  );
 }
 
 function MotherCell({ offspring }: { offspring: Offspring }) {
@@ -78,15 +46,18 @@ function TrainerCell({ offspring }: { offspring: Offspring }) {
 const EMPTY_OFFSPRING: Offspring[] = [];
 
 export default function OffspringListPage() {
-  const [favorites, setFavorites] = useState(readFavorites);
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [horseQuery, setHorseQuery] = useState('');
+  const location = useLocation();
+  const navState = location.state as OffspringNavigationState | null;
+  const [savedPosition] = useState(() => getListPosition(navState?.listKey ?? location.key));
+  const scrollRestored = useRef(false);
+  const { favorites, storageFailed, toggleFavorite } = useOffspringFavorites();
+  const [favoritesOnly, setFavoritesOnly] = useState(savedPosition?.favoritesOnly ?? false);
+  const [horseQuery, setHorseQuery] = useState(savedPosition?.query ?? '');
   const searchInput = useRef<HTMLInputElement>(null);
   const queryTerms = useMemo(
     () => normalizeHorseName(horseQuery).trim().split(/\s+/).filter(Boolean),
     [horseQuery],
   );
-  const [storageFailed, setStorageFailed] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const yearParam = searchParams.get('year');
   const motherParam = searchParams.get('mother');
@@ -125,18 +96,23 @@ export default function OffspringListPage() {
     [offspring, selectedYear, motherParam, favoritesOnly, favorites, queryTerms]
   );
 
-  const toggleFavorite = (id: string) => {
-    const next = new Set(favorites);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setFavorites(next);
-    try {
-      window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
-      setStorageFailed(false);
-    } catch {
-      setStorageFailed(true);
+  useLayoutEffect(() => {
+    if (!loading && savedPosition && !scrollRestored.current) {
+      scrollRestored.current = true;
+      window.scrollTo(0, savedPosition.scrollY);
     }
+  }, [loading, savedPosition]);
+
+  const detailState: OffspringNavigationState = {
+    listKey: location.key,
+    listSearch: location.search,
   };
+  const saveListPosition = () => rememberListPosition({
+    key: location.key,
+    query: horseQuery,
+    favoritesOnly,
+    scrollY: window.scrollY,
+  });
 
   const updateParam = (key: 'year' | 'mother', value: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -309,8 +285,8 @@ export default function OffspringListPage() {
                       <TableRow key={o.id}>
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-1">
-                            <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
-                            {isOwnerDataReview ? o.name : <Link to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}
+                            <OffspringFavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
+                            {isOwnerDataReview ? o.name : <Link to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} state={detailState} onClick={saveListPosition} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}
                           </div>
                         </TableCell>
                         <TableCell>{o.sex || '-'}</TableCell>
@@ -339,7 +315,7 @@ export default function OffspringListPage() {
                           <CardTitle className="text-lg">
                             {isOwnerDataReview ? o.name : (
                               <Link
-                                to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`}
+                                to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} state={detailState} onClick={saveListPosition}
                                 className="text-primary after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
                               >
                                 {o.name}
@@ -352,7 +328,7 @@ export default function OffspringListPage() {
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
                           <span className="relative z-10 inline-flex">
-                            <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
+                            <OffspringFavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
                           </span>
                           {!isOwnerDataReview && <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
                         </div>
