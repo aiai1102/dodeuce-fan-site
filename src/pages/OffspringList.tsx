@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, ArrowLeft, Search, Star, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronRight, Search, Star, X } from 'lucide-react';
 import { formatDate } from '@/lib/utils/format';
 
 const NOT_LISTED_NOTE = '掲載がないことは、産駒がいないことや未誕生であることを意味しません。';
@@ -332,16 +332,30 @@ export default function OffspringListPage() {
               {/* スマホ版カード */}
               <div className="space-y-4 md:hidden">
                 {filteredOffspring.map((o) => (
-                  <Card key={o.id}>
+                  <Card key={o.id} className={isOwnerDataReview ? undefined : "relative hover:border-primary/40"}>
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 space-y-1.5">
-                          <CardTitle className="text-lg">{isOwnerDataReview ? o.name : <Link to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}</CardTitle>
+                          <CardTitle className="text-lg">
+                            {isOwnerDataReview ? o.name : (
+                              <Link
+                                to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`}
+                                className="text-primary after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                              >
+                                {o.name}
+                              </Link>
+                            )}
+                          </CardTitle>
                           <CardDescription>
                             性別: {o.sex || '-'} / 生年: {o.birth_year || '-'}
                           </CardDescription>
                         </div>
-                        <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
+                        <div className="flex shrink-0 items-center gap-1">
+                          <span className="relative z-10 inline-flex">
+                            <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
+                          </span>
+                          {!isOwnerDataReview && <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
+                        </div>
                       </div>
                     </CardHeader>
                     <CardContent>
