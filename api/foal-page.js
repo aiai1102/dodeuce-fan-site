@@ -52,7 +52,7 @@ export function renderFoalPage(shell, { title, description, name, path, noindex 
       '</p><a href="/offspring">産駒一覧へ</a></main></div>');
 }
 
-export default async function handler(req, res) {
+export async function serveFoalPage(req, res, id) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
@@ -72,7 +72,6 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(status).send(renderFoalPage(shell, { ...data, noindex }));
   };
-  const id = req.query?.catalogId ?? (req.query?.legacy === '1' ? req.query?.horse : undefined);
   const notFound = () => sendPage(404, { title: '産駒が見つかりません | ドウデュース応援サイト',
     description: '指定された産駒が見つかりません。', noindex: true });
   if (typeof id !== 'string' || !FOAL_ID.test(id) ||
@@ -89,4 +88,10 @@ export default async function handler(req, res) {
     return sendPage(503, { title: '産駒データを取得できませんでした | ドウデュース応援サイト',
       description: '時間をおいて再度お試しください。', noindex: true });
   }
+}
+
+export default function handler(req, res) {
+  // Vercel may preserve the original path on a rewrite; prefer it when available.
+  const original = /^\/offspring\/([^/?]+)\/?(?:\?|$)/.exec(req.url ?? '');
+  return serveFoalPage(req, res, original?.[1] ?? req.query?.__routeFoalId);
 }

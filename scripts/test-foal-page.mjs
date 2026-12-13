@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import handler, { renderFoalPage } from '../api/foal-page.js';
+import legacyHandler from '../api/legacy-foal-page.js';
 import { foalSeo } from '../src/lib/foal-seo.mjs';
 
 const horse = { id: '2026101628', name: '<検証馬>&', birth_date: '2026-03-15', mother_name: '検証母', breeder: null };
@@ -42,26 +43,30 @@ test('direct and legacy respond 200, missing 404, failed upstream 503 without da
     return upstream.clone();
   };
   try {
-    for (const query of [{ catalogId: horse.id }, { legacy: '1', horse: horse.id, utm_source: 'review' }]) {
+    for (const [entry, url, query] of [
+      [handler, '/api/foal-page', { __routeFoalId: horse.id, catalogId: 'unrelated', horse: 'unrelated' }],
+      [handler, '/offspring/' + horse.id + '?utm_source=review', { __routeFoalId: 'unrelated' }],
+      [legacyHandler, '/offspring/detail', { horse: horse.id, __routeFoalId: 'unrelated', catalogId: 'unrelated', utm_source: 'review' }],
+    ]) {
       const res = response();
-      await handler({ method: 'GET', query }, res);
+      await entry({ method: 'GET', url, query }, res);
       assert.equal(res.code, 200);
       assert.match(res.body, /<h1>&lt;検証馬&gt;&amp;<\/h1>/);
       if (process.env.VERCEL_ENV !== 'production') assert.equal(res.headers['X-Robots-Tag'], 'noindex');
     }
     upstream = new Response('[]');
     const missing = response();
-    await handler({ method: 'GET', query: { catalogId: horse.id } }, missing);
+    await handler({ method: 'GET', query: { __routeFoalId: horse.id } }, missing);
     assert.equal(missing.code, 404);
     assert.doesNotMatch(missing.body, /rel="canonical"/);
     upstream = new Response('unavailable', { status: 503 });
     const outage = response();
-    await handler({ method: 'GET', query: { catalogId: horse.id } }, outage);
+    await handler({ method: 'GET', query: { __routeFoalId: horse.id } }, outage);
     assert.equal(outage.code, 503);
     assert.equal(outage.headers['Retry-After'], '60');
     assert.doesNotMatch(outage.body, /rel="canonical"/);
     const invalid = response();
-    await handler({ method: 'GET', query: { catalogId: '../invalid' } }, invalid);
+    await handler({ method: 'GET', query: { __routeFoalId: ['duplicate', horse.id] } }, invalid);
     assert.equal(invalid.code, 404);
   } finally {
     globalThis.fetch = originalFetch;

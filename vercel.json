@@ -18,11 +18,11 @@
     },
     {
       "source": "/offspring/detail",
-      "destination": "/api/foal-page?legacy=1"
+      "destination": "/api/legacy-foal-page"
     },
     {
       "source": "/offspring/:catalogId",
-      "destination": "/api/foal-page?catalogId=:catalogId"
+      "destination": "/api/foal-page?__routeFoalId=:catalogId"
     },
     {
       "source": "/admin",
@@ -47,6 +47,9 @@
   ],
   "functions": {
     "api/foal-page.js": {
+      "includeFiles": "dist/_pages/app.html"
+    },
+    "api/legacy-foal-page.js": {
       "includeFiles": "dist/_pages/app.html"
     }
   }

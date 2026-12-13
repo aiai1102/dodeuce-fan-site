@@ -36,8 +36,8 @@ const paths = seo.pages.map(({ path }) => path);
 if (paths[0] !== '/' || new Set(paths).size !== paths.length) throw new Error('Invalid SEO page paths.');
 const expected = [
   ...paths.slice(1).map((path) => ({ source: path, destination: `/_pages${path}.html` })),
-  { source: '/offspring/detail', destination: '/api/foal-page?legacy=1' },
-  { source: '/offspring/:catalogId', destination: '/api/foal-page?catalogId=:catalogId' },
+  { source: '/offspring/detail', destination: '/api/legacy-foal-page' },
+  { source: '/offspring/:catalogId', destination: '/api/foal-page?__routeFoalId=:catalogId' },
   ...['/admin', '/admin/login', '/admin/import', '/admin/mares', '/admin/news']
     .map((source) => ({ source, destination: '/_pages/app.html' })),
 ];
