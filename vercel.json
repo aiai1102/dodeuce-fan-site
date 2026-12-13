@@ -1,8 +1,24 @@
 {
   "rewrites": [
     {
+      "source": "/offspring",
+      "destination": "/_pages/offspring.html"
+    },
+    {
+      "source": "/mares/2025",
+      "destination": "/_pages/mares/2025.html"
+    },
+    {
+      "source": "/mares/2026",
+      "destination": "/_pages/mares/2026.html"
+    },
+    {
+      "source": "/news",
+      "destination": "/_pages/news.html"
+    },
+    {
       "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "destination": "/_pages/app.html"
     }
   ]
 }
