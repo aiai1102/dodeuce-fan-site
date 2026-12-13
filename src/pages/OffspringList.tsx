@@ -310,7 +310,7 @@ export default function OffspringListPage() {
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-1">
                             <FavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
-                            <span>{o.name}</span>
+                            {isOwnerDataReview ? o.name : <Link to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}
                           </div>
                         </TableCell>
                         <TableCell>{o.sex || '-'}</TableCell>
@@ -336,7 +336,7 @@ export default function OffspringListPage() {
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 space-y-1.5">
-                          <CardTitle className="text-lg">{o.name}</CardTitle>
+                          <CardTitle className="text-lg">{isOwnerDataReview ? o.name : <Link to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}</CardTitle>
                           <CardDescription>
                             性別: {o.sex || '-'} / 生年: {o.birth_year || '-'}
                           </CardDescription>
