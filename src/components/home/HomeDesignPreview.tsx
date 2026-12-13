@@ -24,7 +24,7 @@ function FanHomeHero() {
           <Link to="/mares/2025" className={entry}>交配牝馬一覧を見る（2025年） <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link>
         </nav>
         <p className="mx-auto mt-3 max-w-lg px-2 text-center text-sm leading-relaxed text-[#524761] sm:mt-4">
-          ドウデュースのレース映像やニュース、交配牝馬・産駒の情報をまとめた応援サイトです。
+          種牡馬になったドウデュースを、これからも。交配牝馬や産駒たちの情報を届けながら、その歩みを見守る応援サイトです。
         </p>
         <div className="flex justify-center">
           <a href="#major-wins" className="inline-flex min-h-10 items-center justify-center gap-1.5 text-sm font-semibold text-[#44235f] underline underline-offset-4">
