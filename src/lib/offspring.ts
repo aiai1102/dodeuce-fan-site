@@ -39,6 +39,19 @@ function isOffspringRow(value: unknown): value is Offspring {
       || row.trainer_status === 'planned' || row.trainer_status === 'listed');
 }
 
+export function readBuiltOffspring(): Offspring[] | undefined {
+  const payload = document.getElementById('public-offspring-seed')?.textContent;
+  if (!payload) return undefined;
+  try {
+    const rows: unknown = JSON.parse(payload);
+    if (Array.isArray(rows) && rows.every(isOffspringRow)
+      && new Set(rows.map(({ id }) => id)).size === rows.length) return rows;
+  } catch {
+    // Fall back to the normal browser request if the initial payload is unavailable.
+  }
+  return undefined;
+}
+
 async function loadOwnerData(signal: AbortSignal): Promise<Offspring[]> {
   const response = await fetch('/api/offspring-review', {
     signal,

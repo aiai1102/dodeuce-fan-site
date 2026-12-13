@@ -2,7 +2,11 @@
   "rewrites": [
     {
       "source": "/offspring",
-      "destination": "/_pages/offspring.html"
+      "destination": "/api/offspring-page"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/public-sitemap"
     },
     {
       "source": "/mares/2025",
@@ -51,6 +55,12 @@
     },
     "api/legacy-foal-page.js": {
       "includeFiles": "dist/_pages/app.html"
+    },
+    "api/offspring-page.js": {
+      "includeFiles": "dist/_pages/offspring.html"
+    },
+    "api/public-sitemap.js": {
+      "includeFiles": "dist/_pages/sitemap-base.xml"
     }
   }
 }
