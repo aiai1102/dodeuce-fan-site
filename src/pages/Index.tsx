@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,15 +14,20 @@ declare const __DODEUCE_HOME_DESIGN_REVIEW__: boolean;
 const isHomeDesignReview = __DODEUCE_HOME_DESIGN_REVIEW__;
 
 export default function HomePage() {
+  const [params] = useSearchParams();
+  const showFanNewsAnchor = isHomeDesignReview && params.get('design') !== 'current';
   const [news, setNews] = useState<News[]>([]);
+  const [newsStatus, setNewsStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 
   useEffect(() => {
     async function fetchNews() {
       try {
         const data = await getNews(5);
         setNews(data);
+        setNewsStatus('loaded');
       } catch (error) {
         console.error('Error fetching news:', error);
+        setNewsStatus('error');
       }
     }
     fetchNews();
@@ -153,10 +158,11 @@ export default function HomePage() {
         </Card>
       </motion.section>
 
-      {/* ニュースは記事がある場合だけ表示 */}
-      {news.length > 0 && (
+      {/* 検証案では、読込中や0件でもニュースのスクロール先を表示する。 */}
+      {(showFanNewsAnchor || news.length > 0) && (
         <motion.section
-          className="mb-16"
+          id={showFanNewsAnchor ? 'news' : undefined}
+          className={showFanNewsAnchor ? 'mb-16 scroll-mt-6' : 'mb-16'}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -166,12 +172,22 @@ export default function HomePage() {
             <Newspaper className="w-8 h-8 text-primary" />
             <h2 className="text-center text-4xl font-bold">ニュース</h2>
           </div>
-          <NewsList news={news} />
-            <div className="mt-6 flex justify-center">
-              <Button asChild variant="outline">
-                <Link to="/news">ニュース一覧を見る</Link>
-              </Button>
-            </div>
+          {news.length > 0 ? (
+            <NewsList news={news} />
+          ) : (
+            <p role="status" className="text-center text-muted-foreground">
+              {newsStatus === 'loading'
+                ? 'ニュースを読み込み中です…'
+                : newsStatus === 'error'
+                  ? 'ニュースを読み込めませんでした。'
+                  : 'ニュースはまだありません。'}
+            </p>
+          )}
+          <div className="mt-6 flex justify-center">
+            <Button asChild variant="outline">
+              <Link to="/news">ニュース一覧を見る</Link>
+            </Button>
+          </div>
         </motion.section>
       )}
 

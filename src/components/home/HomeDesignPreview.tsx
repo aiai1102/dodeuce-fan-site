@@ -28,11 +28,13 @@ function FanHomeHero() {
           種牡馬になったドウデュースを、これからも。<br />
           交配牝馬や産駒たちの情報を届けながら、その歩みを見守る応援サイトです。
         </p>
-        <nav aria-label="レースとニュース" className="mt-1 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6">
+        <nav aria-label="ニュースとレース" className="mt-1 mx-auto grid w-fit max-w-full grid-cols-[auto_auto] items-center justify-center gap-x-3 text-center sm:gap-x-6">
+          <a href="#news" className={secondaryEntry}>
+            最新ニュースを見る <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          </a>
           <a href="#major-wins" className={secondaryEntry}>
             ドウデュースのレースを振り返る <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           </a>
-          <Link to="/news" className={secondaryEntry}>最新ニュースを見る</Link>
         </nav>
       </div>
     </section>
