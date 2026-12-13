@@ -5,6 +5,7 @@ import { isOffspringEnabled } from '@/lib/offspring';
 
 function FanHomeHero() {
   const entry = 'flex min-h-12 items-center justify-between gap-3 rounded-lg border border-[#583174] bg-white px-4 py-2.5 text-sm font-bold leading-snug text-[#44235f] transition-colors hover:bg-[#f3edf8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#44235f]';
+  const secondaryEntry = 'inline-flex min-h-11 items-center justify-center gap-1 rounded px-0.5 text-[13px] font-semibold text-[#44235f] underline underline-offset-4 hover:text-[#6f4290] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#44235f] sm:text-sm';
 
   return (
     <section aria-labelledby="fan-home-title" className="bg-[#f8f5fb]">
@@ -27,11 +28,12 @@ function FanHomeHero() {
           種牡馬になったドウデュースを、これからも。<br />
           交配牝馬や産駒たちの情報を届けながら、その歩みを見守る応援サイトです。
         </p>
-        <div className="flex justify-center">
-          <a href="#major-wins" className="inline-flex min-h-10 items-center justify-center gap-1.5 text-sm font-semibold text-[#44235f] underline underline-offset-4">
-            ドウデュースのレースを振り返る <ArrowDown aria-hidden="true" className="h-4 w-4" />
+        <nav aria-label="レースとニュース" className="mt-1 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6">
+          <a href="#major-wins" className={secondaryEntry}>
+            ドウデュースのレースを振り返る <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           </a>
-        </div>
+          <Link to="/news" className={secondaryEntry}>最新ニュースを見る</Link>
+        </nav>
       </div>
     </section>
   );
