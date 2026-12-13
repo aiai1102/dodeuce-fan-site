@@ -1,6 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export function Header() {
+  const { pathname } = useLocation();
+  if (pathname === '/') return null;
+
   return (
     <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm sticky top-0 z-50">
       <div className="container mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
