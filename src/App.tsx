@@ -17,6 +17,7 @@ import AdminMares from './pages/AdminMares';
 import AdminNews from './pages/AdminNews';
 import NotFound from './pages/NotFound';
 import { initGA, trackPageView } from '@/lib/analytics';
+import { updateRouteHead } from '@/lib/route-head';
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ const GATracker = () => {
   const location = useLocation();
 
   useEffect(() => {
+    updateRouteHead(location.pathname);
     trackPageView(location.pathname + location.search);
   }, [location]);
 
