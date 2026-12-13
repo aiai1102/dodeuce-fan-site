@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, ArrowLeft, ChevronRight, Search, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronRight, Search, Star, X } from 'lucide-react';
 import { formatDate } from '@/lib/utils/format';
 import { OffspringFavoriteButton } from '@/components/offspring/OffspringFavoriteButton';
 import { useOffspringFavorites } from '@/lib/offspring-favorites';
