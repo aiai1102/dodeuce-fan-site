@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,9 +8,15 @@ import { Calendar, Award, Newspaper, Play } from 'lucide-react';
 import { NewsList } from '@/components/news/NewsList';
 import { getNews } from '@/lib/supabase/queries';
 import type { News } from '@/lib/types';
+import { HomeDesignPreview } from '@/components/home/HomeDesignPreview';
+
+declare const __DODEUCE_HOME_DESIGN_REVIEW__: boolean;
+const isHomeDesignReview = __DODEUCE_HOME_DESIGN_REVIEW__;
 
 export default function HomePage() {
   const [news, setNews] = useState<News[]>([]);
+  const [params] = useSearchParams();
+  const lowerNews = isHomeDesignReview && params.get('design') === 'news' ? news.slice(1) : news;
 
   useEffect(() => {
     async function fetchNews() {
@@ -38,9 +44,7 @@ export default function HomePage() {
     }
   };
 
-  return (
-    <div className="overflow-x-hidden">
-      {/* ヒーローセクション */}
+  const currentHero = (
       <section className="relative h-[600px] sm:h-[700px] overflow-hidden w-full">
         {/* 背景画像 */}
         <div
@@ -93,6 +97,11 @@ export default function HomePage() {
           </motion.div>
         </motion.div>
       </section>
+  );
+
+  return (
+    <div className="overflow-x-hidden">
+      {isHomeDesignReview ? <HomeDesignPreview latest={news[0]} current={currentHero} /> : currentHero}
 
       <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
 
@@ -147,7 +156,7 @@ export default function HomePage() {
       </motion.section>
 
       {/* ニュースは記事がある場合だけ表示 */}
-      {news.length > 0 && (
+      {lowerNews.length > 0 && (
         <motion.section
           className="mb-16"
           initial={{ opacity: 0, y: 30 }}
@@ -159,7 +168,7 @@ export default function HomePage() {
             <Newspaper className="w-8 h-8 text-primary" />
             <h2 className="text-center text-4xl font-bold">ニュース</h2>
           </div>
-          <NewsList news={news} />
+          <NewsList news={lowerNews} />
             <div className="mt-6 flex justify-center">
               <Button asChild variant="outline">
                 <Link to="/news">ニュース一覧を見る</Link>

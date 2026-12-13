@@ -12,6 +12,11 @@ export default defineConfig(({ mode }) => ({
     react(),
   ],
   define: {
+    __DODEUCE_HOME_DESIGN_REVIEW__: JSON.stringify(
+      (process.env.VERCEL_ENV === 'preview' &&
+        process.env.VERCEL_GIT_COMMIT_REF === 'dot/homepage-design-review') ||
+      (!process.env.VERCEL && process.env.DODEUCE_LOCAL_HOME_REVIEW === '1'),
+    ),
     __DODEUCE_PREVIEW__: JSON.stringify(
       process.env.VERCEL_ENV === 'preview' &&
       process.env.VERCEL_GIT_COMMIT_REF === 'dot/offspring-2026-private-review',
