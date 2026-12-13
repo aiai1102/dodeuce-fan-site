@@ -1,10 +1,12 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { OffspringFavoriteButton } from '@/components/offspring/OffspringFavoriteButton';
-import { loadOffspring, type Offspring } from '@/lib/offspring';
+import { PUBLIC_COVERING_SEASONS, resolveVerifiedCoverings } from '@/lib/offspring-coverings';
+import { getMaresByYear } from '@/lib/supabase/queries';
+import { isOwnerDataReview, loadOffspring, type Offspring } from '@/lib/offspring';
 import { useOffspringFavorites } from '@/lib/offspring-favorites';
 import { getListPosition, type OffspringNavigationState } from '@/lib/offspring-list-position';
 import { getOffspringMilestones } from '@/lib/offspring-milestones';
@@ -56,6 +58,15 @@ export default function OffspringDetail() {
   }, [horseId]);
 
   const horse = data?.find(({ id }) => id === horseId);
+  const { data: publicCoverings } = useQuery({
+    queryKey: ['published-coverings', ...PUBLIC_COVERING_SEASONS],
+    queryFn: async () => (await Promise.all(PUBLIC_COVERING_SEASONS.map(getMaresByYear))).flat(),
+    enabled: Boolean(horse && !isOwnerDataReview),
+    staleTime: 5 * 60 * 1000,
+  });
+  const covering = useMemo(() => horse && publicCoverings && !isOwnerDataReview
+    ? resolveVerifiedCoverings([horse], publicCoverings).get(horse.id)
+    : undefined, [horse, publicCoverings]);
   const trainerStatus = horse?.trainer_status === 'planned' ? '（予定）'
     : horse?.trainer_status === 'listed' ? '（掲載情報）' : '';
 
@@ -103,6 +114,12 @@ export default function OffspringDetail() {
                 </div>
               ))}
             </dl>
+            {covering && (
+              <Link to={`/mares/${covering.season_year}?cover=${encodeURIComponent(covering.id)}`}
+                className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
+                母の{covering.season_year}年の交配記録を見る
+              </Link>
+            )}
           </header>
           <GrowthTimeline horse={horse} />
           <section aria-labelledby="details-heading" className="rounded-2xl border bg-card px-5 py-6 sm:px-7">
