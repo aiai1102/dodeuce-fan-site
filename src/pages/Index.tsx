@@ -3,22 +3,25 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { isOffspringEnabled } from '@/lib/offspring';
 import { Calendar, Award, Newspaper, Play } from 'lucide-react';
 import { NewsList } from '@/components/news/NewsList';
 import { getNews } from '@/lib/supabase/queries';
 import type { News } from '@/lib/types';
+import { FanHomeHero } from '@/components/home/FanHomeHero';
 
 export default function HomePage() {
   const [news, setNews] = useState<News[]>([]);
+  const [newsStatus, setNewsStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 
   useEffect(() => {
     async function fetchNews() {
       try {
         const data = await getNews(5);
         setNews(data);
+        setNewsStatus('loaded');
       } catch (error) {
         console.error('Error fetching news:', error);
+        setNewsStatus('error');
       }
     }
     fetchNews();
@@ -40,59 +43,7 @@ export default function HomePage() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* ヒーローセクション */}
-      <section className="relative h-[600px] sm:h-[700px] overflow-hidden w-full">
-        {/* 背景画像 */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: 'url(/images/tenno-sho-2024.jpg)',
-            backgroundPosition: 'center 40%'
-          }}
-        />
-
-        {/* グラデーションオーバーレイ */}
-        <div className="absolute inset-0 bg-gradient-to-b from-purple-900/80 via-purple-800/70 to-purple-900/90" />
-
-        {/* コンテンツ */}
-        <motion.div
-          className="relative z-10 container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center items-center text-center"
-          initial="initial"
-          animate="animate"
-          variants={stagger}
-        >
-          <motion.h1
-            variants={fadeInUp}
-            className="mb-6 text-5xl sm:text-6xl md:text-7xl font-bold text-white drop-shadow-2xl leading-tight"
-          >
-            種牡馬<br className="sm:hidden" />
-            <span className="hidden sm:inline"> </span>
-            ドウデュース
-          </motion.h1>
-
-          <motion.p
-            variants={fadeInUp}
-            className="mx-auto mb-10 max-w-3xl text-xl sm:text-2xl text-white/95 drop-shadow-lg leading-relaxed"
-          >
-            数々の大舞台を制し、時代を代表する名馬となったドウデュース。
-            <br />
-            種牡馬として新たなスタートを切った彼の歩みと、
-            <br />
-            交配牝馬の情報を中心にまとめています。
-          </motion.p>
-
-          <motion.div variants={fadeInUp} className="flex max-w-full flex-col gap-3">
-            {isOffspringEnabled && (
-              <Button asChild size="lg" className="w-full text-lg px-8 py-6 shadow-2xl hover:scale-105 transition-transform">
-                <Link to="/offspring">産駒一覧を見る</Link>
-              </Button>
-            )}
-            <Button asChild size="lg" className="w-full text-lg px-8 py-6 shadow-2xl hover:scale-105 transition-transform">
-              <Link to="/mares/2025">交配牝馬一覧を見る（2025年）</Link>
-            </Button>
-          </motion.div>
-        </motion.div>
-      </section>
+      <FanHomeHero />
 
       <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
 
@@ -146,31 +97,41 @@ export default function HomePage() {
         </Card>
       </motion.section>
 
-      {/* ニュースは記事がある場合だけ表示 */}
-      {news.length > 0 && (
-        <motion.section
-          className="mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-        >
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <Newspaper className="w-8 h-8 text-primary" />
-            <h2 className="text-center text-4xl font-bold">ニュース</h2>
-          </div>
+      {/* 読込中や0件でもニュースのスクロール先を表示する。 */}
+      <motion.section
+        id="news"
+        className="mb-16 scroll-mt-6"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.15 }}
+      >
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <Newspaper className="w-8 h-8 text-primary" />
+          <h2 className="text-center text-4xl font-bold">ニュース</h2>
+        </div>
+        {news.length > 0 ? (
           <NewsList news={news} />
-            <div className="mt-6 flex justify-center">
-              <Button asChild variant="outline">
-                <Link to="/news">ニュース一覧を見る</Link>
-              </Button>
-            </div>
-        </motion.section>
-      )}
+        ) : (
+          <p role="status" className="text-center text-muted-foreground">
+            {newsStatus === 'loading'
+              ? 'ニュースを読み込み中です…'
+              : newsStatus === 'error'
+                ? 'ニュースを読み込めませんでした。'
+                : 'ニュースはまだありません。'}
+          </p>
+        )}
+        <div className="mt-6 flex justify-center">
+          <Button asChild variant="outline">
+            <Link to="/news">ニュース一覧を見る</Link>
+          </Button>
+        </div>
+      </motion.section>
 
       {/* 主要勝鞍 */}
       <motion.section
-        className="mb-16"
+        id="major-wins"
+        className="mb-16 scroll-mt-24"
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
