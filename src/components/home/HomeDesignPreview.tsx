@@ -26,6 +26,9 @@ function FanHomeHero() {
             名レースを振り返る <ArrowDown aria-hidden="true" className="h-4 w-4" />
           </a>
         </nav>
+        <p className="mx-auto mt-3 max-w-lg px-2 text-center text-sm leading-relaxed text-[#524761] sm:mt-4">
+          名レースを振り返りながら、種牡馬としての歩みと産駒たちの今を追いかけます。
+        </p>
       </div>
     </section>
   );
