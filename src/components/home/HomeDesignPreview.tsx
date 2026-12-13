@@ -12,9 +12,6 @@ function FanHomeHero() {
         <img src="/images/tenno-sho-2024.jpg" alt="天皇賞（秋）の優勝馬着をまとったドウデュース" width="1620" height="1080" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[69%_72%] lg:object-[center_70%]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_100%_69%_at_0%_0%,#160e20_24%,#160e20e6_49%,#160e2099_68%,transparent_100%)] lg:[background:linear-gradient(90deg,#160e20fa_0%,#160e20e6_20%,#160e20ac_37%,transparent_66%)]" />
         <div className="relative mx-auto w-full max-w-7xl px-5 pb-24 pt-6 sm:px-8 sm:pt-9 lg:px-12 lg:py-16">
-          <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#f8dfaa]">
-            <span className="h-px w-5 bg-current" aria-hidden="true" /> 非公式ファンサイト
-          </p>
           <h1 id="fan-home-title" className="text-[clamp(1.65rem,8.6vw,4rem)] font-black leading-[1.15] tracking-tight">
             <span className="block">ドウデュース</span><span className="block">応援サイト</span>
           </h1>
