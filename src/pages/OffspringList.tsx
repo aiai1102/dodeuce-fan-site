@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { isOwnerDataReview, loadOffspring } from '@/lib/offspring';
+import { isOwnerDataReview, loadOffspring, readBuiltOffspring } from '@/lib/offspring';
 import type { Offspring } from '@/lib/offspring';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,8 @@ import { formatDate } from '@/lib/utils/format';
 import { OffspringFavoriteButton } from '@/components/offspring/OffspringFavoriteButton';
 import { useOffspringFavorites } from '@/lib/offspring-favorites';
 import { getListPosition, rememberListPosition, type OffspringNavigationState } from '@/lib/offspring-list-position';
+
+import { OFFSPRING_INTRO } from '@/lib/offspring-intro.mjs';
 
 const NOT_LISTED_NOTE = '掲載がないことは、産駒がいないことや未誕生であることを意味しません。';
 
@@ -63,11 +65,16 @@ export default function OffspringListPage() {
   const motherParam = searchParams.get('mother');
   const selectedYear = yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null;
 
-  const { data: offspring = EMPTY_OFFSPRING, isPending: loading, isError: error, refetch } = useQuery({
+  const { data, isPending: loading, isError, refetch } = useQuery({
     queryKey: ['offspring-list'],
     queryFn: ({ signal }) => loadOffspring(signal),
     retry: false,
+    initialData: isOwnerDataReview ? undefined : readBuiltOffspring,
+    initialDataUpdatedAt: 0,
   });
+
+  const offspring = data ?? EMPTY_OFFSPRING;
+  const error = isError && data === undefined;
 
   // 登録データから生年を集めるため、2026年・2027年…と自動で増える
   const years = useMemo(
@@ -131,7 +138,7 @@ export default function OffspringListPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> トップに戻る
         </Link>
         <h1 className="mb-2 text-3xl font-bold text-gray-900">産駒一覧</h1>
-        <p className="text-gray-600">ドウデュース産駒の情報を生年別に閲覧できます</p>
+        <p className="text-gray-600">{isOwnerDataReview ? 'ドウデュース産駒の情報を生年別に閲覧できます' : OFFSPRING_INTRO}</p>
       </div>
 
       {isOwnerDataReview && (

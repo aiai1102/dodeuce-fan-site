@@ -35,7 +35,9 @@ function render(page, canonical) {
 const paths = seo.pages.map(({ path }) => path);
 if (paths[0] !== '/' || new Set(paths).size !== paths.length) throw new Error('Invalid SEO page paths.');
 const expected = [
-  ...paths.slice(1).map((path) => ({ source: path, destination: `/_pages${path}.html` })),
+  { source: '/offspring', destination: '/api/offspring-page' },
+  { source: '/sitemap.xml', destination: '/api/public-sitemap' },
+  ...paths.slice(1).filter((path) => path !== '/offspring').map((path) => ({ source: path, destination: `/_pages${path}.html` })),
   { source: '/offspring/detail', destination: '/api/legacy-foal-page' },
   { source: '/offspring/:catalogId', destination: '/api/foal-page?__routeFoalId=:catalogId' },
   ...['/admin', '/admin/login', '/admin/import', '/admin/mares', '/admin/news']
@@ -55,7 +57,7 @@ await writeFile(join(outDir, '_pages/app.html'), render(seo.fallback)
 await writeFile(join(outDir, '404.html'), render({ title: 'ページが見つかりません | ドウデュース応援サイト',
   description: '指定されたページは見つかりませんでした。' }));
 const urls = paths.map((path) => `  <url><loc>${escape(seo.origin + path)}</loc></url>`);
-await writeFile(join(outDir, 'sitemap.xml'), [
+await writeFile(join(outDir, '_pages/sitemap-base.xml'), [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...urls, '</urlset>', '',
