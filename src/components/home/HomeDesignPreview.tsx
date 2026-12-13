@@ -23,11 +23,11 @@ function FanHomeHero() {
           {isOffspringEnabled && <Link to="/offspring" className={entry}>産駒一覧を見る <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link>}
           <Link to="/mares/2025" className={entry}>交配牝馬一覧を見る（2025年） <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link>
           <a href="#major-wins" className="inline-flex min-h-10 items-center justify-center gap-1.5 text-sm font-semibold text-[#44235f] underline underline-offset-4 sm:col-span-2">
-            名レースを振り返る <ArrowDown aria-hidden="true" className="h-4 w-4" />
+            ドウデュースのレースを振り返る <ArrowDown aria-hidden="true" className="h-4 w-4" />
           </a>
         </nav>
         <p className="mx-auto mt-3 max-w-lg px-2 text-center text-sm leading-relaxed text-[#524761] sm:mt-4">
-          名レースを振り返りながら、種牡馬としての歩みと産駒たちの今を追いかけます。
+          ドウデュースのレース映像やニュース、交配牝馬・産駒の情報をまとめた応援サイトです。
         </p>
       </div>
     </section>
