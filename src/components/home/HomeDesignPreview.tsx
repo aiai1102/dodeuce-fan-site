@@ -18,7 +18,7 @@ function FanHomeHero() {
           <h1 id="fan-home-title" className="text-[clamp(1.65rem,8.6vw,4rem)] font-black leading-[1.15] tracking-tight">
             <span className="block">ドウデュース</span><span className="block">応援サイト</span>
           </h1>
-          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#faf0df] sm:text-lg">夢の続きも、見届けたい。</p>
+          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#faf0df] sm:text-lg">夢の続きを、ともに。</p>
         </div>
       </div>
       <div className="mx-auto max-w-5xl px-4 py-3 sm:px-8 sm:py-5">
