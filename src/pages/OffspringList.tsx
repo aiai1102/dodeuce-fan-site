@@ -286,7 +286,7 @@ export default function OffspringListPage() {
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-1">
                             <OffspringFavoriteButton name={o.name} selected={favorites.has(o.id)} onToggle={() => toggleFavorite(o.id)} />
-                            {isOwnerDataReview ? o.name : <Link to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} state={detailState} onClick={saveListPosition} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}
+                            {isOwnerDataReview ? o.name : <Link to={`/offspring/${encodeURIComponent(o.id)}`} state={detailState} onClick={saveListPosition} className="text-primary underline-offset-4 hover:underline">{o.name}</Link>}
                           </div>
                         </TableCell>
                         <TableCell>{o.sex || '-'}</TableCell>
@@ -315,7 +315,7 @@ export default function OffspringListPage() {
                           <CardTitle className="text-lg">
                             {isOwnerDataReview ? o.name : (
                               <Link
-                                to={`/offspring/detail?horse=${encodeURIComponent(o.id)}`} state={detailState} onClick={saveListPosition}
+                                to={`/offspring/${encodeURIComponent(o.id)}`} state={detailState} onClick={saveListPosition}
                                 className="text-primary after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
                               >
                                 {o.name}

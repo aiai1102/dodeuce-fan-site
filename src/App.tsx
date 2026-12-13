@@ -26,7 +26,7 @@ const GATracker = () => {
   const location = useLocation();
 
   useEffect(() => {
-    updateRouteHead(location.pathname);
+    if (!/^\/offspring\/[^/]+\/?$/.test(location.pathname)) updateRouteHead(location.pathname);
     trackPageView(location.pathname + location.search);
   }, [location]);
 
@@ -51,9 +51,11 @@ const App = () => {
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/news" element={<NewsArchive />} />
-                <Route path="/mares/:year" element={<MaresList />} />
+                <Route path="/mares/2025" element={<MaresList key="2025" routeYear="2025" />} />
+                <Route path="/mares/2026" element={<MaresList key="2026" routeYear="2026" />} />
                 {isOffspringEnabled && <Route path="/offspring" element={<OffspringList />} />}
                 {isOffspringEnabled && !isOwnerDataReview && <Route path="/offspring/detail" element={<OffspringDetail />} />}
+                {isOffspringEnabled && !isOwnerDataReview && <Route path="/offspring/:catalogId" element={<OffspringDetail />} />}
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route path="/admin/import" element={<AdminImport />} />
                 <Route path="/admin/mares" element={<AdminMares />} />

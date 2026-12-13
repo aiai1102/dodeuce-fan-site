@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { PUBLIC_COVERING_SEASONS, resolveVerifiedCoverings } from '@/lib/offspring-coverings';
 import type { Offspring } from '@/lib/offspring';
@@ -29,7 +29,7 @@ function RelatedFoals({ foals }: { foals?: Offspring[] }) {
   return (
     <div className="mt-1">
       {foals.map(foal => (
-        <Link key={foal.id} to={`/offspring/detail?horse=${encodeURIComponent(foal.id)}`}
+        <Link key={foal.id} to={`/offspring/${encodeURIComponent(foal.id)}`}
           className="flex min-h-9 items-center text-sm font-medium text-primary underline underline-offset-4">
           {foal.birth_year}年産駒を見る{foals.length > 1 ? `（${foal.name}）` : ''}
         </Link>
@@ -38,8 +38,7 @@ function RelatedFoals({ foals }: { foals?: Offspring[] }) {
   );
 }
 
-export default function MaresListPage() {
-  const { year } = useParams<{ year: string }>();
+export default function MaresListPage({ routeYear: year }: { routeYear: '2025' | '2026' }) {
   const navigate = useNavigate();
   const currentYear = year === '2026' ? 2026 : 2025;
   const season = SEASONS[currentYear];
