@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { isOwnerDataReview } from '@/lib/offspring';
+import { useQuery } from '@tanstack/react-query';
+import { PUBLIC_COVERING_SEASONS, resolveVerifiedCoverings } from '@/lib/offspring-coverings';
+import type { Offspring } from '@/lib/offspring';
+import { isOwnerDataReview, loadOffspring } from '@/lib/offspring';
 import { getMaresByYear } from '@/lib/supabase/queries';
 import type { MareListRow } from '@/lib/coverings-review';
 import type { MareFilters, SortField, SortOrder } from '@/lib/types';
@@ -21,6 +24,20 @@ const SEASONS = {
 };
 const YEARS = [2025, 2026];
 
+function RelatedFoals({ foals }: { foals?: Offspring[] }) {
+  if (!foals?.length) return null;
+  return (
+    <div className="mt-1">
+      {foals.map(foal => (
+        <Link key={foal.id} to={`/offspring/detail?horse=${encodeURIComponent(foal.id)}`}
+          className="flex min-h-9 items-center text-sm font-medium text-primary underline underline-offset-4">
+          {foal.birth_year}年産駒を見る{foals.length > 1 ? `（${foal.name}）` : ''}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default function MaresListPage() {
   const { year } = useParams<{ year: string }>();
   const navigate = useNavigate();
@@ -36,6 +53,22 @@ export default function MaresListPage() {
   const [filters, setFilters] = useState<MareFilters>({});
   const [sortField, setSortField] = useState<SortField>('cover_date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const relatedEnabled = !isOwnerDataReview && PUBLIC_COVERING_SEASONS.some(year => year === currentYear);
+  const { data: offspring } = useQuery({
+    queryKey: ['offspring-list'],
+    queryFn: ({ signal }) => loadOffspring(signal),
+    enabled: relatedEnabled,
+  });
+  const byCover = useMemo(() => {
+    const grouped = new Map<string, Offspring[]>();
+    if (!relatedEnabled || !offspring) return grouped;
+    const matched = resolveVerifiedCoverings(offspring, mares);
+    for (const foal of offspring) {
+      const record = matched.get(foal.id);
+      if (record) grouped.set(record.id, [...(grouped.get(record.id) ?? []), foal]);
+    }
+    return grouped;
+  }, [offspring, mares, relatedEnabled]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -249,6 +282,7 @@ export default function MaresListPage() {
                       ) : (
                         mare.mares.name
                       )}
+                      <RelatedFoals foals={byCover.get(mare.id)} />
                     </TableCell>
                     <TableCell>{mare.mares.birth_year || '-'}</TableCell>
                     <TableCell>{mare.mares.sire_name || '-'}</TableCell>
@@ -305,6 +339,7 @@ export default function MaresListPage() {
                   <CardDescription>
                     父: {mare.mares.sire_name || '-'} / 生年: {mare.mares.birth_year || '-'}
                   </CardDescription>
+                  <RelatedFoals foals={byCover.get(mare.id)} />
                 </CardHeader>
                 <CardContent>
                   <dl className="space-y-2 text-sm">
