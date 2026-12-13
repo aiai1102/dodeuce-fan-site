@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,8 +15,6 @@ const isHomeDesignReview = __DODEUCE_HOME_DESIGN_REVIEW__;
 
 export default function HomePage() {
   const [news, setNews] = useState<News[]>([]);
-  const [params] = useSearchParams();
-  const lowerNews = isHomeDesignReview && params.get('design') === 'news' ? news.slice(1) : news;
 
   useEffect(() => {
     async function fetchNews() {
@@ -101,7 +99,7 @@ export default function HomePage() {
 
   return (
     <div className="overflow-x-hidden">
-      {isHomeDesignReview ? <HomeDesignPreview latest={news[0]} current={currentHero} /> : currentHero}
+      {isHomeDesignReview ? <HomeDesignPreview current={currentHero} /> : currentHero}
 
       <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
 
@@ -156,7 +154,7 @@ export default function HomePage() {
       </motion.section>
 
       {/* ニュースは記事がある場合だけ表示 */}
-      {lowerNews.length > 0 && (
+      {news.length > 0 && (
         <motion.section
           className="mb-16"
           initial={{ opacity: 0, y: 30 }}
@@ -168,7 +166,7 @@ export default function HomePage() {
             <Newspaper className="w-8 h-8 text-primary" />
             <h2 className="text-center text-4xl font-bold">ニュース</h2>
           </div>
-          <NewsList news={lowerNews} />
+          <NewsList news={news} />
             <div className="mt-6 flex justify-center">
               <Button asChild variant="outline">
                 <Link to="/news">ニュース一覧を見る</Link>
@@ -179,7 +177,8 @@ export default function HomePage() {
 
       {/* 主要勝鞍 */}
       <motion.section
-        className="mb-16"
+        id={isHomeDesignReview ? 'major-wins' : undefined}
+        className={isHomeDesignReview ? 'mb-16 scroll-mt-24' : 'mb-16'}
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
