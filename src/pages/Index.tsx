@@ -45,16 +45,10 @@ export default function HomePage() {
     <div className="overflow-x-hidden">
       <FanHomeHero />
 
-      <div className="container mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 overflow-x-hidden">
+      <div className="container mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 sm:pt-8 lg:px-8 overflow-x-hidden">
 
       {/* ドウデュースについて */}
-      <motion.section
-        className="mb-16"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-      >
+      <section className="mb-16">
         <Card className="border-2">
           <CardHeader>
             <CardTitle className="text-3xl">ドウデュースについて</CardTitle>
@@ -95,7 +89,7 @@ export default function HomePage() {
             </p>
           </CardContent>
         </Card>
-      </motion.section>
+      </section>
 
       {/* 読込中や0件でもニュースのスクロール先を表示する。 */}
       <motion.section
