@@ -18,11 +18,8 @@ function FanHomeHero() {
           <h1 id="fan-home-title" className="text-[clamp(1.65rem,8.6vw,4rem)] font-black leading-[1.15] tracking-tight">
             <span className="block">ドウデュース</span><span className="block">応援サイト</span>
           </h1>
-          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#faf0df] sm:text-lg">あの走りを、これからも。</p>
+          <p className="mt-3 text-sm font-semibold leading-relaxed text-[#faf0df] sm:text-lg">夢の続きも、見届けたい。</p>
         </div>
-        <p className="absolute bottom-3 right-3 rounded bg-[#21142d]/95 px-2 py-1 text-[11px] font-semibold leading-snug text-white sm:bottom-4 sm:right-5">
-          2024年 天皇賞（秋）
-        </p>
       </div>
       <div className="mx-auto max-w-5xl px-4 py-3 sm:px-8 sm:py-5">
         <nav aria-label="ドウデュースをもっと知る" className="grid gap-2 sm:grid-cols-2 sm:gap-3">
