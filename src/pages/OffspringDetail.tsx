@@ -40,6 +40,46 @@ function GrowthTimeline({ horse }: { horse: Offspring }) {
   );
 }
 
+function Pedigree({ horse }: { horse: Offspring }) {
+  const dam = horse.mother_name?.trim();
+  const damsire = horse.maternal_grandsire?.trim();
+
+  return (
+    <section aria-labelledby="pedigree-heading" className="rounded-2xl border bg-card px-5 py-6 sm:px-7">
+      <h2 id="pedigree-heading" className="text-xl font-bold">ミニ血統図</h2>
+      <p className="mt-1 text-sm text-muted-foreground">父と母、母の父をひと目で。</p>
+      <div className="mt-5">
+        <div className="mx-auto w-fit max-w-full rounded-lg border border-primary/20 bg-primary/5 px-4 py-2 text-center text-sm font-semibold [overflow-wrap:anywhere]">
+          {horse.name}
+        </div>
+        <div aria-hidden="true" className="mx-auto h-3 w-px bg-primary/30" />
+        <dl className="grid grid-cols-2 gap-3 sm:gap-5">
+          <div className="relative min-w-0 pt-3">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-1.5 left-1/2 top-0 h-3 rounded-tl border-l border-t border-primary/30 sm:-right-2.5" />
+            <div className="rounded-lg border border-primary/15 bg-primary/5 px-3 py-2.5">
+              <dt className="text-xs font-medium text-primary">父</dt>
+              <dd className="mt-0.5 text-sm font-semibold [overflow-wrap:anywhere]">ドウデュース</dd>
+            </div>
+          </div>
+          <div className="relative min-w-0 pt-3">
+            <div aria-hidden="true" className="pointer-events-none absolute -left-1.5 right-1/2 top-0 h-3 rounded-tr border-r border-t border-primary/30 sm:-left-2.5" />
+            <div className="rounded-lg border bg-muted/30 px-3 py-2.5">
+              <dt className="text-xs font-medium text-muted-foreground">母</dt>
+              <dd className="mt-0.5 text-sm font-semibold [overflow-wrap:anywhere]">{dam || '情報未掲載'}</dd>
+            </div>
+          </div>
+          {damsire && (
+            <div className="relative col-start-2 ml-3 min-w-0 rounded-lg border bg-muted/30 px-3 py-2.5 before:absolute before:-top-3 before:left-3 before:h-3 before:w-px before:bg-primary/30 before:content-[\x27\x27] sm:before:-top-5 sm:before:h-5">
+              <dt className="text-xs font-medium text-muted-foreground">母の父</dt>
+              <dd className="mt-0.5 text-sm font-semibold [overflow-wrap:anywhere]">{damsire}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 export default function OffspringDetail() {
   const [params] = useSearchParams();
   const location = useLocation();
@@ -69,7 +109,6 @@ export default function OffspringDetail() {
     : horse?.trainer_status === 'listed' ? '（掲載情報）' : '';
 
   const fields = horse ? [
-    ['母父', horse.maternal_grandsire],
     ['生産牧場', horse.breeder],
     ['厩舎', horse.trainer_name ? horse.trainer_name + trainerStatus : null],
     ['馬主', horse.owner],
@@ -114,6 +153,7 @@ export default function OffspringDetail() {
             </dl>
           </header>
           <GrowthTimeline horse={horse} />
+          <Pedigree horse={horse} />
           <section aria-labelledby="details-heading" className="rounded-2xl border bg-card px-5 py-6 sm:px-7">
             <h2 id="details-heading" className="text-xl font-bold">基本データ</h2>
             <dl className="mt-3 divide-y">
