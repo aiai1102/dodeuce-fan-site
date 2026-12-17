@@ -14,28 +14,34 @@ const formatCalendarDate = (date: string) => date.replace(/-/g, '/');
 
 function GrowthTimeline({ horse }: { horse: Offspring }) {
   const milestones = getOffspringMilestones(horse);
+  if (!milestones.length) return null;
 
   return (
     <section aria-labelledby="growth-heading" className="rounded-2xl border bg-card px-5 py-6 sm:px-7">
       <h2 id="growth-heading" className="flex items-center gap-2 text-xl font-bold">
         <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" /> 成長の記録
       </h2>
-      {milestones.length > 0 ? (
-        <ol className="mt-5 space-y-6 border-l-2 border-primary/20 pl-5">
-          {milestones.map(({ date, label, description, source }) => (
-            <li key={`${date}:${label}`} className="relative before:absolute before:-left-[26px] before:top-1.5 before:h-2.5 before:w-2.5 before:rounded-full before:bg-primary before:content-['']">
+      <ol className="mt-5 space-y-6 border-l-2 border-primary/20 pl-5">
+        {milestones.map(({ date, label, description, source, status }) => (
+          <li key={`${date}:${label}`} className="relative before:absolute before:-left-[26px] before:top-1.5 before:h-2.5 before:w-2.5 before:rounded-full before:bg-primary before:content-['']">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <time dateTime={date} className="text-sm text-muted-foreground">{formatCalendarDate(date)}</time>
-              <h3 className="mt-0.5 font-semibold">{label}</h3>
-              {description && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>}
-              {source && (
-                <a href={source.url} className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-4">
-                  {source.name} <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : <p className="mt-3 text-sm text-muted-foreground">掲載中の記録はまだありません。</p>}
+              <span className={status === 'planned'
+                ? 'rounded-full border border-primary/30 px-2 py-0.5 text-xs font-medium text-primary'
+                : 'rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'}>
+                {status === 'planned' ? '予定' : '確認済み'}
+              </span>
+            </div>
+            <h3 className="mt-0.5 font-semibold">{label}</h3>
+            {description && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>}
+            {source && (
+              <a href={source.url} className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-4">
+                {source.name} <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
